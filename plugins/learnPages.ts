@@ -1,0 +1,68 @@
+import { access, readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import {
+  demoPath, findLesson, learnLevels, learnProject, learnTopicKeys, learnTopics, lessonBodyFile,
+  lessonPath, lessons, projectPath, starterPath,
+} from '../src/features/learn/catalog'
+import { renderLessonMarkdown } from '../src/features/learn/markdown'
+
+function verifyPrerequisites(id: string, lineage: readonly string[] = []) {
+  const lesson = findLesson(id)
+  if (!lesson || lineage.includes(id)) throw new Error('Invalid lesson prerequisite: ' + [...lineage, id].join(' → '))
+  for (const prerequisite of lesson.prerequisites) verifyPrerequisites(prerequisite, [...lineage, id])
+}
+
+export async function learnPageBodies(escape: (text: string) => string) {
+  const pages = new Map<string, string>()
+  const link = (path: string, label: string) => '<a href="' + escape(path) + '">' + escape(label) + '</a>'
+  const list = (items: readonly string[]) => '<ul>' + items.map(item => '<li>' + item + '</li>').join('') + '</ul>'
+  const heading = (title: string, summary: string) => '<header class="learn-subhead"><h1>' + escape(title) + '</h1><p>' + escape(summary) + '</p></header>'
+  const wrap = (body: string) => '<main id="main-content" class="learn-wrap learn-static">' + body + '</main>'
+  const catalog = (items: typeof lessons) => list(items.map(item => link(lessonPath(item), item.title) + ' · ' + escape(learnLevels[item.level] + ' · ' + item.summary)))
+  const back = '<p>' + link('/learn', '← 前端教學') + '</p>'
+  const routes = [projectPath, ...learnTopicKeys.map(topic => '/learn/' + topic), ...lessons.map(lessonPath)]
+
+  if (new Set(lessons.map(item => item.id)).size !== lessons.length || new Set(routes).size !== routes.length) {
+    throw new Error('Duplicate lesson IDs or learning routes')
+  }
+
+  for (const item of [...lessons, learnProject]) {
+    for (const key of [item.demo, item.starter]) {
+      if (!/^[a-z0-9-]+$/.test(key)) throw new Error('Invalid learning asset: ' + key)
+    }
+    await Promise.all([access(resolve('public', '.' + demoPath(item.demo))), access(resolve('public', '.' + starterPath(item.starter)))])
+  }
+
+  pages.set('/learn', wrap(heading('前端教學', '從網頁結構、版面到互動，把每堂課的練習做成第一個前端作品。')
+    + '<h2>初階學習路線</h2>' + list(learnTopicKeys.map(topic => link('/learn/' + topic, learnTopics[topic].label)))
+    + '<h2>課程目錄</h2>' + catalog(lessons) + '<p>' + link(projectPath, '初階專題 · ' + learnProject.title) + '</p>'))
+  for (const topic of learnTopicKeys) {
+    pages.set('/learn/' + topic, wrap(back + heading(learnTopics[topic].label + ' 教學', learnTopics[topic].description)
+      + '<h2>課程目錄</h2>' + catalog(lessons.filter(item => item.topic === topic))))
+  }
+
+  for (const lesson of lessons) {
+    verifyPrerequisites(lesson.id)
+    const { quiz, checks } = lesson.exercise
+    if (!quiz.options[quiz.correct] || !checks.length || !/^[a-z0-9-]+$/.test(lesson.id)) throw new Error('Invalid exercise for ' + lesson.id)
+    const source = await readFile(resolve('src/features/learn/content', lessonBodyFile(lesson)), 'utf8')
+    const { html, headings } = renderLessonMarkdown(source)
+    if (headings.length < 3 || !html.includes('<pre>')) throw new Error('Incomplete lesson content: ' + lesson.id)
+    pages.set(lessonPath(lesson), wrap(back + heading(lesson.title, lesson.summary)
+      + '<div class="learn-prose"><h2>學習目標</h2>' + list(lesson.goals.map(escape))
+      + html + '<h2>動手練習</h2><p>' + escape(lesson.exercise.task) + '</p>'
+      + '<p><a href="' + escape(starterPath(lesson.starter)) + '" download>下載起始檔</a> · '
+      + link(demoPath(lesson.demo), '開啟範例') + '</p>' + list(checks.map(escape))
+      + '<h2>觀念檢核</h2><p>' + escape(quiz.question) + '</p>' + list(quiz.options.map(escape))
+      + '<p>開啟 JavaScript 即可檢查答案與保存進度。</p></div>'))
+  }
+
+  for (const prerequisite of learnProject.prerequisites) verifyPrerequisites(prerequisite)
+  pages.set(projectPath, wrap(back + heading(learnProject.title, learnProject.description)
+    + '<h2>製作步驟</h2><ol>' + learnProject.steps.map(step => '<li>' + escape(step) + '</li>').join('') + '</ol>'
+    + '<h2>交付與自評</h2><p>' + escape(learnProject.submission) + '</p>'
+    + list(learnProject.rubric.map(({ label, points, evidence }) => escape(label + '（' + points + ' 分）' + evidence)))
+    + '<p><a href="' + escape(starterPath(learnProject.starter)) + '" download>下載專題起始檔</a> · '
+    + link(demoPath(learnProject.demo), '開啟範例') + '</p>'))
+  return pages
+}

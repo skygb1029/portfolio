@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>陣列操作起始檔</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 18px;
+        background: #eef1f8;
+        color: #192646;
+        font:
+          15px/1.6 system-ui,
+          sans-serif;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0 0 0.45rem;
+        line-height: 1.25;
+      }
+      p {
+        margin: 0.4rem 0 0.75rem;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button,
+      input[type="search"],
+      input[type="email"] {
+        min-height: 36px;
+        padding: 0.35rem 0.64rem;
+        border: 1px solid #687697;
+        border-radius: 7px;
+      }
+      button {
+        background: #21346a;
+        color: white;
+      }
+      input[type="search"],
+      input[type="email"] {
+        width: min(100%, 19rem);
+      }
+      a {
+        color: #2f4097;
+      }
+      :focus-visible {
+        outline: 3px solid #513dcc;
+        outline-offset: 3px;
+      }
+      section,
+      article,
+      fieldset,
+      figure {
+        margin: 0.65rem 0;
+        padding: 0.75rem;
+        background: #fff;
+        border: 1px solid #b2bdd7;
+        border-radius: 8px;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>陣列篩選練習</h1>
+    <p>修改 findTitles 後開啟 DevTools，看每筆輸出。</p>
+    <script>
+      const works = [
+        { title: "Weather Card" },
+        { title: "Grid Collection" },
+        { title: "Sign-up Form" },
+      ];
+      function findTitles(records, keyword) {
+        // TODO 整理輸入後篩選，再回傳標題陣列。
+        return [];
+      }
+      console.log(findTitles(works, " GRID ")); // 預期 ['Grid Collection']
+      console.log(findTitles(works, "xyz")); // 預期 []
+      console.log(findTitles(works, "")); // 預期全部
+    </script>
+  </body>
+</html>

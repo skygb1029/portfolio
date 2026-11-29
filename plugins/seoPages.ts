@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
+import { learnPageBodies } from './learnPages'
 
 interface SeoPage {
   path: string
@@ -21,9 +22,11 @@ export function seoPages(origin: string, pages: SeoPage[], verification?: string
     writeBundle: {
       order: 'post',
       sequential: true,
-      async handler({ dir = 'dist' }) {
+      async handler({ dir = 'dist' }, bundle) {
         const entry = join(dir, 'index.html')
         const template = await readFile(entry, 'utf8')
+        const learningBodies = await learnPageBodies(escape)
+        const learningCss = Object.keys(bundle).find(file => /^assets\/LearnShell-[\w-]+\.css$/.test(file))
         await Promise.all(pages.map(async page => {
           const url = origin + page.path
           const tags = [
@@ -35,6 +38,8 @@ export function seoPages(origin: string, pages: SeoPage[], verification?: string
           ]
           if (page.image) tags.push('<meta name="twitter:image" content="' + escape(origin + page.image) + '">')
           if (verification) tags.push('<meta name="google-site-verification" content="' + escape(verification) + '">')
+          const body = learningBodies.get(page.path)
+          if (body && learningCss) tags.push('<link rel="stylesheet" href="/' + escape(learningCss) + '">')
           const html = template
             .replace(/<title>[\s\S]*?<\/title>/i, '')
             .replace(/<link\b[^>]*\brel="canonical"[^>]*>/gi, '')
@@ -42,7 +47,7 @@ export function seoPages(origin: string, pages: SeoPage[], verification?: string
             .replace('</head>', () => tags.join('\n') + '\n</head>')
           const output = page.path === '/' ? entry : join(dir, '_seo', page.path.slice(1) + '.html')
           await mkdir(dirname(output), { recursive: true })
-          await writeFile(output, html)
+          await writeFile(output, body ? html.replace('<div id="app"></div>', () => '<div id="app">' + body + '</div>') : html)
         }))
         const urls = pages.map(page => '  <url><loc>' + escape(origin + page.path) + '</loc></url>')
         await writeFile(join(dir, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n')

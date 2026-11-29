@@ -20,6 +20,18 @@ const router = createRouter({
       meta: { title: siteConfig.brand },
     },
     {
+      path: '/learn',
+      component: () => import('@/features/learn/LearnShell.vue'),
+      meta: { title: '前端教學｜JR JIM' },
+      children: [
+        { path: '', component: () => import('@/features/learn/LearnCatalog.vue') },
+        { path: 'projects/:slug', component: () => import('@/features/learn/LearnProject.vue') },
+        { path: ':topic', component: () => import('@/features/learn/LearnCatalog.vue') },
+        { path: ':topic/:lesson', component: () => import('@/features/learn/LearnLesson.vue') },
+        { path: ':pathMatch(.*)*', component: () => import('@/features/learn/LearnMissing.vue') },
+      ],
+    },
+    {
       path: '/interview-practice',
       component: () => import('@/views/InterviewPracticeView.vue'),
       meta: { title: `前端面試練習 | ${siteConfig.name}` },
@@ -106,7 +118,11 @@ const router = createRouter({
       meta: { title: `Product Ops | ${siteConfig.brand}` },
     },
   ],
-  scrollBehavior(to) {
+  scrollBehavior(to, from, savedPosition) {
+    if (/^\/learn(?:\/|$)/.test(to.path)) {
+      if (savedPosition) return savedPosition
+      if (to.path === from.path && to.hash === from.hash) return false
+    }
     if (to.hash) {
       return { el: to.hash, behavior: 'smooth', top: 80 }
     }

@@ -8,6 +8,10 @@ const router = useRouter()
 const activeTopic = ref('all')
 const activeDifficulty = ref<PracticeDifficulty | 'all'>('all')
 const search = ref('')
+watch([() => route.query.topic, () => route.query.level], ([topic, level]) => {
+  activeTopic.value = practiceTopics.find(item => item.id === topic)?.id ?? 'all'
+  activeDifficulty.value = typeof level === 'string' && Object.hasOwn(difficultyLabels, level) ? level as PracticeDifficulty : 'all'
+}, { immediate: true })
 const writtenOnly = computed({
   get: () => route.query.scope === 'written',
   set: enabled => {
@@ -63,7 +67,9 @@ function resetFilters() {
   activeTopic.value = 'all'
   activeDifficulty.value = 'all'
   search.value = ''
-  if (writtenOnly.value) writtenOnly.value = false
+  if (writtenOnly.value || route.query.topic || route.query.level) {
+    void router.replace({ query: { ...route.query, scope: undefined, topic: undefined, level: undefined }, hash: route.hash })
+  }
 }
 
 function setAllAnswers(open: boolean) {
