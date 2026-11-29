@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 1.15rem;
+  background: #f2f4fb;
+  color: #192646;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+main { max-width: 44rem; margin: 0 auto; }
+h1, h2 { margin: 0 0 .55rem; line-height: 1.25; }
+h1 { font-size: 1.35rem; }
+h2 { font-size: 1.06rem; }
+p { margin: .5rem 0; }
+input, select, button { font: inherit; border: 1px solid #7083ae; border-radius: .45rem; padding: .35rem .55rem; }
+button { background: #284382; color: white; cursor: pointer; }
+:focus-visible { outline: 3px solid #4b54b8; outline-offset: 3px; }
+.controls { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin: .65rem 0; }
+ul { list-style: none; margin: .6rem 0; padding: 0; }
+li { margin: .3rem 0; padding: .45rem .7rem; border-left: 3px solid #7186b5; border-radius: .4rem; background: white; overflow-wrap: anywhere; }
+.card { margin: .45rem 0; padding: .8rem; border-radius: .6rem; background: white; }
+.badge { font-size: .83rem; font-weight: 700; }
+details { max-width: 44rem; margin: .75rem auto 0; border-top: 1px solid #bcc7e2; padding-top: .4rem; }
+summary { cursor: pointer; font-size: .88rem; }
+pre { margin: .45rem 0; padding: .6rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .84rem; background: white; }

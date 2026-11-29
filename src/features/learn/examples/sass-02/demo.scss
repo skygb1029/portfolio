@@ -1,0 +1,18 @@
+.card {
+  border: 2px solid #aeb8d1;
+
+  .title {
+    color: #23365f;
+  }
+
+  &.is-featured {
+    border-color: #7555b0;
+  }
+}
+
+button {
+  &:focus-visible {
+    outline: 3px solid #4254aa;
+    outline-offset: 3px;
+  }
+}

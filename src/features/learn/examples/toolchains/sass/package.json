@@ -1,0 +1,12 @@
+{
+  "name": "jrjim-learn-sass",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.12.2",
+  "scripts": {
+    "build": "sass --no-source-map --no-error-css"
+  },
+  "devDependencies": {
+    "sass": "1.108.2"
+  }
+}

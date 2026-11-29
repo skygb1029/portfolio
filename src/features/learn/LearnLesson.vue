@@ -13,6 +13,7 @@ const lesson = computed(() => lessons.find(item => item.topic === route.params.t
 const body = computed(() => lesson.value && renderLessonMarkdown(files['./content/' + lessonBodyFile(lesson.value)] || '', true))
 const prerequisites = computed(() => (lesson.value?.prerequisites || []).map(findLesson).filter(item => item !== undefined))
 const nextLesson = computed(() => lesson.value && lessons[lessons.indexOf(lesson.value) + 1])
+const starterFile = computed(() => lesson.value && starterPath(lesson.value.starter, lesson.value.starterFormat))
 const { progress, storageUnavailable, visit, complete } = useLearnProgress()
 const completed = computed(() => Boolean(lesson.value && progress.value.entries[lesson.value.id]?.completedAt))
 const answer = ref<number | null>(null)
@@ -61,7 +62,12 @@ async function copyExample(event: MouseEvent) {
       </nav>
       <h1>{{ lesson.title }}</h1>
       <p>{{ lesson.summary }}</p>
-      <div class="learn-lesson-meta"><span>{{ learnLevels[lesson.level] }} · {{ lesson.minutes }} 分鐘</span><span v-if="completed" class="learn-done">已完成</span></div>
+      <div class="learn-lesson-meta">
+        <span>{{ learnLevels[lesson.level] }} · {{ lesson.minutes }} 分鐘</span>
+        <span v-if="lesson.tools">{{ lesson.tools }}</span>
+        <span v-if="lesson.verifiedOn">驗證於 <time :datetime="lesson.verifiedOn">{{ lesson.verifiedOn }}</time></span>
+        <span v-if="completed" class="learn-done">已完成</span>
+      </div>
     </header>
     <div :key="lesson.id" class="learn-lesson-layout">
       <aside class="learn-outline">
@@ -87,7 +93,7 @@ async function copyExample(event: MouseEvent) {
         <section id="lesson-exercise" class="learn-panel learn-exercise">
           <h2>動手練習</h2>
           <p>{{ lesson.exercise.task }}</p>
-          <a class="learn-button" :href="starterPath(lesson.starter)" :download="lesson.starter + '.html'">下載起始檔</a>
+          <a class="learn-button" :href="starterFile" download>{{ lesson.starterFormat === 'zip' ? '下載練習專案 ZIP' : '下載起始檔' }}</a>
           <details v-for="(hint, index) in lesson.exercise.hints" :key="hint" class="learn-details">
             <summary>提示 {{ index + 1 }}</summary><p>{{ hint }}</p>
           </details>

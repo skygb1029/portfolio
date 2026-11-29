@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
 import { learnPageBodies } from './learnPages'
+import { createLearnAssets } from './learnAssets'
 
 interface SeoPage {
   path: string
@@ -25,7 +26,13 @@ export function seoPages(origin: string, pages: SeoPage[], verification?: string
       async handler({ dir = 'dist' }, bundle) {
         const entry = join(dir, 'index.html')
         const template = await readFile(entry, 'utf8')
-        const learningBodies = await learnPageBodies(escape)
+        const learningAssets = await createLearnAssets()
+        const learningBodies = await learnPageBodies(escape, learningAssets)
+        await Promise.all([...learningAssets].map(async ([path, data]) => {
+          const output = join(dir, path.slice(1))
+          await mkdir(dirname(output), { recursive: true })
+          await writeFile(output, data)
+        }))
         const learningCss = Object.keys(bundle).find(file => /^assets\/LearnShell-[\w-]+\.css$/.test(file))
         await Promise.all(pages.map(async page => {
           const url = origin + page.path

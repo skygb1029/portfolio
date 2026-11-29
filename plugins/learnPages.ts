@@ -12,7 +12,7 @@ function verifyPrerequisites(id: string, lineage: readonly string[] = []) {
   for (const prerequisite of lesson.prerequisites) verifyPrerequisites(prerequisite, [...lineage, id])
 }
 
-export async function learnPageBodies(escape: (text: string) => string) {
+export async function learnPageBodies(escape: (text: string) => string, generated: ReadonlyMap<string, Uint8Array>) {
   const pages = new Map<string, string>()
   const link = (path: string, label: string) => '<a href="' + escape(path) + '">' + escape(label) + '</a>'
   const list = (items: readonly string[]) => '<ul>' + items.map(item => '<li>' + item + '</li>').join('') + '</ul>'
@@ -26,14 +26,16 @@ export async function learnPageBodies(escape: (text: string) => string) {
     throw new Error('Duplicate lesson IDs or learning routes')
   }
 
-  for (const item of [...lessons, learnProject]) {
+  for (const item of [...lessons, { ...learnProject, starterFormat: undefined }]) {
     for (const key of [item.demo, item.starter]) {
       if (!/^[a-z0-9-]+$/.test(key)) throw new Error('Invalid learning asset: ' + key)
     }
-    await Promise.all([access(resolve('public', '.' + demoPath(item.demo))), access(resolve('public', '.' + starterPath(item.starter)))])
+    for (const path of [demoPath(item.demo), starterPath(item.starter, item.starterFormat)]) {
+      if (!generated.has(path)) await access(resolve('public', '.' + path))
+    }
   }
 
-  pages.set('/learn', wrap(heading('前端教學', '從網頁結構、版面到互動，把每堂課的練習做成第一個前端作品。')
+  pages.set('/learn', wrap(heading('前端教學', '從網頁結構、版面到互動，練習七個前端主題，做出第一個響應式作品。')
     + '<h2>初階學習路線</h2>' + list(learnTopicKeys.map(topic => link('/learn/' + topic, learnTopics[topic].label)))
     + '<h2>課程目錄</h2>' + catalog(lessons) + '<p>' + link(projectPath, '初階專題 · ' + learnProject.title) + '</p>'))
   for (const topic of learnTopicKeys) {
@@ -51,7 +53,8 @@ export async function learnPageBodies(escape: (text: string) => string) {
     pages.set(lessonPath(lesson), wrap(back + heading(lesson.title, lesson.summary)
       + '<div class="learn-prose"><h2>學習目標</h2>' + list(lesson.goals.map(escape))
       + html + '<h2>動手練習</h2><p>' + escape(lesson.exercise.task) + '</p>'
-      + '<p><a href="' + escape(starterPath(lesson.starter)) + '" download>下載起始檔</a> · '
+      + '<p><a href="' + escape(starterPath(lesson.starter, lesson.starterFormat)) + '" download>'
+      + (lesson.starterFormat === 'zip' ? '下載練習專案 ZIP' : '下載起始檔') + '</a> · '
       + link(demoPath(lesson.demo), '開啟範例') + '</p>' + list(checks.map(escape))
       + '<h2>觀念檢核</h2><p>' + escape(quiz.question) + '</p>' + list(quiz.options.map(escape))
       + '<p>開啟 JavaScript 即可檢查答案與保存進度。</p></div>'))

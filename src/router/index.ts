@@ -3,7 +3,7 @@ import HomeView from '@/views/HomeView.vue'
 import { siteConfig } from '@/config/site'
 import { hiddenProductSlugs, publicProductLandings } from '@/data/productLandings'
 import { trackPage } from '@/composables/useAnalytics'
-import { publicPages } from '@/data/seoPages'
+import { portfolioLearnPage, publicPages } from '@/data/seoPages'
 import { applyPortfolioSeo } from '@/utils/portfolioSeo'
 import { stockProductRoutes } from '@/products/stock/routes'
 import { parentingProductRoutes } from '@/products/parenting/routes'
@@ -22,7 +22,7 @@ const router = createRouter({
     {
       path: '/learn',
       component: () => import('@/features/learn/LearnShell.vue'),
-      meta: { title: '前端教學｜JR JIM' },
+      meta: { title: '前端教學｜JR JIM', learnRoute: true },
       children: [
         { path: '', component: () => import('@/features/learn/LearnCatalog.vue') },
         { path: 'projects/:slug', component: () => import('@/features/learn/LearnProject.vue') },
@@ -144,12 +144,17 @@ router.beforeEach(to => {
   if (target) return { ...router.resolve(target), query: to.query, replace: true }
 })
 
-router.afterEach((to, from, failure) => {
+router.afterEach(async (to, from, failure) => {
   if (failure) return
+  const learningPage = to.meta.learnRoute
+    ? (await import('@/features/learn/catalog')).learnPages.find(page => page.path === to.path)
+    : undefined
+  if (router.currentRoute.value !== to) return
   const post = to.path.startsWith('/articles/') ? blogPosts.find(item => item.id === to.params.id) : undefined
   const title = post ? `${post.title} | ${siteConfig.name}` : (to.meta.title as string) ?? siteConfig.brand
-  document.title = publicPages.find(page => page.path === to.path)?.title ?? title
-  const page = applyPortfolioSeo(to.path)
+  const page = learningPage ? portfolioLearnPage(learningPage) : publicPages.find(item => item.path === to.path)
+  document.title = page?.title ?? title
+  applyPortfolioSeo(to.path, page)
   if (page && (!from.matched.length || to.path !== from.path)) trackPage(to.path, document.title)
 })
 

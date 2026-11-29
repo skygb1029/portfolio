@@ -5,7 +5,9 @@ import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { devApiPlugin } from './plugins/devApiPlugin'
 import { seoPages } from './plugins/seoPages'
-import { portfolioOrigin, publicPages } from './src/data/seoPages'
+import { learnPreviewAssets } from './plugins/learnAssets'
+import { portfolioLearnPage, portfolioOrigin, publicPages } from './src/data/seoPages'
+import { learnPages } from './src/features/learn/catalog'
 
 function resolveGitVersion(): string {
   const deployedSha = process.env.VERCEL_GIT_COMMIT_SHA?.trim()
@@ -24,7 +26,14 @@ function resolveGitVersion(): string {
 
 export default defineConfig(({ mode }) => ({
   define: { __GIT_VERSION__: JSON.stringify(resolveGitVersion()) },
-  plugins: [vue(), tailwindcss(), devApiPlugin(), seoPages(portfolioOrigin, publicPages, loadEnv(mode, process.cwd()).VITE_GOOGLE_SITE_VERIFICATION || 'K2fjpzJnnxCoLbSB0GpgUkRDqD3jjzDdZwhc6uZkbcs')],
+  plugins: [
+    vue(), tailwindcss(), devApiPlugin(), learnPreviewAssets(),
+    seoPages(
+      portfolioOrigin,
+      [...publicPages, ...learnPages.map(portfolioLearnPage)],
+      loadEnv(mode, process.cwd()).VITE_GOOGLE_SITE_VERIFICATION || 'K2fjpzJnnxCoLbSB0GpgUkRDqD3jjzDdZwhc6uZkbcs',
+    ),
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

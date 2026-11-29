@@ -1,0 +1,24 @@
+<main>
+  <h1>同一個重點色，兩個套用位置</h1>
+  <div class="controls">
+    <label for="card-choice">顯示作品</label>
+    <select id="card-choice">
+      <option value="weather">Weather Card</option>
+      <option value="grid">Grid Collection</option>
+    </select>
+  </div>
+  <article class="card" data-card="weather">
+    <h2>Weather Card</h2><p class="badge">資料呈現</p>
+  </article>
+  <article class="card" data-card="grid" hidden>
+    <h2>Grid Collection</h2><p class="badge">響應式版面</p>
+  </article>
+</main>
+<script>
+  const choice = document.querySelector('#card-choice')
+  choice.addEventListener('change', () => {
+    document.querySelectorAll('[data-card]').forEach(card => {
+      card.hidden = card.dataset.card !== choice.value
+    })
+  })
+</script>

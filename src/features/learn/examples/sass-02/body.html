@@ -1,0 +1,22 @@
+<main>
+  <h1>精選狀態與一般卡片</h1>
+  <button type="button" id="feature" aria-pressed="false">切換精選</button>
+  <article class="card" id="featured-card">
+    <h2 class="title">Weather Card</h2>
+    <p id="featured-status" role="status">一般作品</p>
+  </article>
+  <article class="card">
+    <h2 class="title">Grid Collection</h2>
+    <p>一般作品</p>
+  </article>
+</main>
+<script>
+  const button = document.querySelector('#feature')
+  const card = document.querySelector('#featured-card')
+  const status = document.querySelector('#featured-status')
+  button.addEventListener('click', () => {
+    const featured = card.classList.toggle('is-featured')
+    button.setAttribute('aria-pressed', String(featured))
+    status.textContent = featured ? '精選作品' : '一般作品'
+  })
+</script>

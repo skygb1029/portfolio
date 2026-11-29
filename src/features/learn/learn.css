@@ -78,16 +78,20 @@
 .learn-track-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .35rem .75rem; padding-bottom: .6rem; }
 .learn-track-header h2 { font-size: 1.03rem; }
 .learn-track-header > span { color: var(--learn-lime); font-size: .83rem; }
-.learn-hero-track li { display: flex; align-items: center; gap: .75rem; padding: .72rem 0; border-top: 1px solid #a1b4ff42; }
-.learn-hero-track li > div { display: grid; gap: .14rem; min-width: 0; }
-.learn-hero-track li a { font-weight: 750; line-height: 1.15; color: #fff; }
+.learn-hero-track ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .42rem; }
+.learn-hero-track li { display: flex; align-items: center; gap: .44rem; padding: .38rem; min-width: 0; border-radius: .55rem; border: 1px solid #a1b4ff42; }
+.learn-hero-track li:hover { background: #98a8ff26; }
+.learn-hero-track li a { font-size: .85rem; font-weight: 750; line-height: 1.15; color: #fff; overflow-wrap: anywhere; }
 .learn-hero-track li a:hover { text-decoration: underline; }
-.learn-hero-track li div span { font-size: .82rem; color: #d5dffb; }
 .learn-track-symbol, .learn-topic-tag { display: inline-grid; place-items: center; font-weight: 800; color: var(--track-color); background: var(--track-fill); border-radius: .5rem; }
-.learn-track-symbol { flex: 0 0 2.3rem; min-height: 2.3rem; font-family: monospace; }
+.learn-track-symbol { flex: 0 0 2rem; min-height: 1.9rem; font: 800 .66rem/1 monospace; }
 .learn-track-html { --track-color: #783a19; --track-fill: #ffe7d6; }
 .learn-track-css { --track-color: #2b4191; --track-fill: #e1e7ff; }
 .learn-track-javascript { --track-color: #5c490c; --track-fill: #f9edb0; }
+.learn-track-sass { --track-color: #873663; --track-fill: #f9dbed; }
+.learn-track-typescript { --track-color: #174a8f; --track-fill: #d5e8ff; }
+.learn-track-vue { --track-color: #165b46; --track-fill: #d1f4e3; }
+.learn-track-react { --track-color: #11566b; --track-fill: #d4f1fd; }
 
 .learn-directory { margin-top: 2.65rem; }
 .learn-section-header { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; margin-bottom: .9rem; }

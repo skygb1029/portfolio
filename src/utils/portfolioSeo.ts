@@ -1,7 +1,6 @@
-import { portfolioOrigin, publicPages } from '@/data/seoPages'
+import { portfolioOrigin, publicPages, type PortfolioPage } from '@/data/seoPages'
 
-export function applyPortfolioSeo(path: string) {
-  const page = publicPages.find(entry => entry.path === path)
+export function applyPortfolioSeo(path: string, page?: PortfolioPage) {
   const fallback = publicPages[0]!
   const url = portfolioOrigin + (page?.path ?? path)
   document.head.querySelector('link[rel="canonical"]')?.setAttribute('href', url)
@@ -21,5 +20,4 @@ export function applyPortfolioSeo(path: string) {
     element.setAttribute('content', value)
     if (!existing) document.head.appendChild(element)
   }
-  return page
 }

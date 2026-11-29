@@ -1,0 +1,11 @@
+$accent: #3552a1;
+$space: 24px;
+
+.card {
+  padding: $space;
+}
+
+.card h2,
+.badge {
+  color: $accent;
+}

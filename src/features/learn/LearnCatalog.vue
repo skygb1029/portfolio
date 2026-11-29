@@ -32,7 +32,6 @@ const completed = computed(() => lessons.filter(lesson => progress.value.entries
 const topicTitle = computed(() => topic.value ? learnTopics[topic.value].label : '')
 const nextLesson = computed(() => lastLesson.value || lessons[0]!)
 const filterQuery = computed(() => ({ level: level.value || undefined, q: searchQuery(route.query.q) || undefined }))
-const topicSymbols = { html: '</>', css: '#', javascript: 'JS' }
 
 function updateQuery(nextLevel = level.value) {
   void router.replace({ path: route.path, query: { level: nextLevel || undefined, q: searchQuery(search.value) || undefined }, hash: route.hash })
@@ -45,7 +44,7 @@ function updateQuery(nextLevel = level.value) {
     <section v-if="!topic" class="learn-hero" aria-labelledby="learn-title">
       <div class="learn-hero-copy">
         <h1 id="learn-title">前端教學</h1>
-        <p>從網頁結構、版面到互動，把每堂課的練習做成第一個前端作品。</p>
+        <p>從網頁結構、版面到互動，練習七個前端主題，做出第一個響應式作品。</p>
         <div class="learn-actions">
           <RouterLink :to="lessonPath(nextLesson)" class="learn-primary">{{ lastLesson ? '繼續上次的課程' : '從第一堂開始' }}</RouterLink>
           <RouterLink :to="projectPath" class="learn-secondary">查看實作專題</RouterLink>
@@ -55,8 +54,8 @@ function updateQuery(nextLevel = level.value) {
         <div class="learn-track-header"><h2>初階學習路線</h2><span>完成 {{ completed }}／{{ lessons.length }} 堂</span></div>
         <ol>
           <li v-for="entry in learnTopicKeys" :key="entry">
-            <span :class="'learn-track-symbol learn-track-' + entry" aria-hidden="true">{{ topicSymbols[entry] }}</span>
-            <div><RouterLink :to="'/learn/' + entry">{{ learnTopics[entry].label }}</RouterLink><span>{{ learnTopics[entry].description }}</span></div>
+            <span :class="'learn-track-symbol learn-track-' + entry" aria-hidden="true">{{ learnTopics[entry].symbol }}</span>
+            <RouterLink :to="'/learn/' + entry">{{ learnTopics[entry].label }}</RouterLink>
           </li>
         </ol>
       </div>

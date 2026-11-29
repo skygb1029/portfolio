@@ -1,7 +1,13 @@
+import { nextLessons } from './nextLessons'
+
 export const learnTopics = {
-  html: { label: 'HTML', description: '從語意結構、連結與圖片開始，完成可使用的網頁表單。' },
-  css: { label: 'CSS', description: '理解層疊與盒模型，再用 Flexbox 和 Grid 處理不同尺寸的版面。' },
-  javascript: { label: 'JavaScript', description: '用函式整理資料，再用 DOM 和事件讓頁面依操作更新。' },
+  html: { label: 'HTML', symbol: '</>', description: '從語意結構、連結與圖片開始，完成可使用的網頁表單。' },
+  css: { label: 'CSS', symbol: '#', description: '理解層疊與盒模型，再用 Flexbox 和 Grid 處理不同尺寸的版面。' },
+  javascript: { label: 'JavaScript', symbol: 'JS', description: '用函式整理資料，再用 DOM 和事件讓頁面依操作更新。' },
+  sass: { label: 'Sass', symbol: 'SCSS', description: '編譯 SCSS、共用設計值，並檢查巢狀規則產生的選擇器。' },
+  typescript: { label: 'TypeScript', symbol: 'TS', description: '為資料加上型別，用聯集和守衛處理不同狀態。' },
+  vue: { label: 'Vue', symbol: 'VUE', description: '用單檔元件、響應式資料與父子事件完成篩選清單。' },
+  react: { label: 'React', symbol: 'RE', description: '用 JSX、函式元件與受控欄位完成相同的篩選清單。' },
 } as const
 
 export const learnLevels = {
@@ -26,6 +32,9 @@ export interface Lesson {
   keywords: readonly string[]
   demo: string
   starter: string
+  starterFormat?: 'zip'
+  tools?: string
+  verifiedOn?: string
   practiceTopic?: string
   exercise: {
     task: string
@@ -150,6 +159,7 @@ export const lessons: readonly Lesson[] = [
       },
     },
   },
+  ...nextLessons,
 ]
 
 export const learnProject = {
@@ -178,12 +188,12 @@ export const learnTopicKeys = Object.keys(learnTopics) as LearnTopic[]
 export const lessonPath = (lesson: Lesson) => `/learn/${lesson.topic}/${lesson.slug}`
 export const projectPath = `/learn/projects/${learnProject.slug}`
 export const lessonBodyFile = (lesson: Lesson) => `${lesson.id}.md`
-export const starterPath = (key: string) => `/learn-assets/starters/${key}.html`
+export const starterPath = (key: string, format = 'html') => `/learn-assets/starters/${key}.${format}`
 export const demoPath = (key: string) => `/learn-assets/demos/${key}.html`
 export const findLesson = (id: string) => lessons.find(lesson => lesson.id === id)
 
 export const learnPages = [
-  { path: '/learn', title: '前端教學', description: '從 HTML、CSS 和 JavaScript 開始，按程度選課並練習。' },
+  { path: '/learn', title: '前端教學', description: '學習 HTML、CSS、JavaScript、Sass、TypeScript、Vue 與 React。從基礎課程、互動範例到作品專題。' },
   ...learnTopicKeys.map(topic => ({
     path: `/learn/${topic}`, title: `${learnTopics[topic].label} 教學`, description: learnTopics[topic].description,
   })),

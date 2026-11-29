@@ -2,6 +2,7 @@ import { siteConfig } from '@/config/site'
 import { publicPages } from '@/data/seoPages'
 
 type VitalEvent = { url: string }
+const knownPublicPaths = new Set(publicPages.map(page => page.path))
 
 declare global {
   interface Window {
@@ -44,7 +45,7 @@ export function initAnalytics() {
     window.si ??= (...args) => window.siq!.push(args)
     window.si('beforeSend', event => {
       const url = new URL(event.url, siteConfig.siteUrl)
-      if (!publicPages.some(page => page.path === url.pathname)) return null
+      if (!knownPublicPaths.has(url.pathname)) return null
       return { ...event, url: url.origin + url.pathname }
     })
     const script = document.createElement('script')
@@ -56,6 +57,7 @@ export function initAnalytics() {
 }
 
 export function trackPage(path: string, title: string) {
+  knownPublicPaths.add(path)
   initAnalytics()
   trackEvent('page_view', { path, page_title: title, page_location: siteConfig.siteUrl + path })
 }
