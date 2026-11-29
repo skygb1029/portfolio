@@ -1,0 +1,4 @@
+@use 'index' as kit;
+// TODO 使用 kit 命名空間為標題與標記加入共用宣告。
+.product-heading { color: inherit; }
+.tag { display: inline-block; }

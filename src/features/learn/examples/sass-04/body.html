@@ -1,0 +1,13 @@
+<main>
+  <h1>同一個 mixin，兩種密度</h1>
+  <button id="theme" type="button" aria-pressed="false">切換明暗</button>
+  <article class="card compact"><h2>陶瓷咖啡杯</h2><p>自然白釉，日常容量 240 ml。</p><a href="#theme">回到主題設定</a></article>
+<article class="card spacious"><h2>工作桌燈</h2><p>寬鬆版保留較大的內距。</p></article></main>
+<script>
+const toggle = document.querySelector('#theme')
+toggle.addEventListener('click', () => {
+  const dark = document.body.dataset.theme !== 'dark'
+  document.body.dataset.theme = dark ? 'dark' : 'light'
+  toggle.setAttribute('aria-pressed', String(dark))
+})
+</script>

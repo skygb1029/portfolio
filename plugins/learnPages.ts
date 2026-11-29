@@ -1,7 +1,7 @@
 import { access, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import {
-  demoPath, findLesson, learnLevels, learnProject, learnTopicKeys, learnTopics, lessonBodyFile,
+  demoPath, findLesson, learnLevels, learnProjects, learnTopicKeys, learnTopics, lessonBodyFile,
   lessonPath, lessons, projectPath, starterPath,
 } from '../src/features/learn/catalog'
 import { renderLessonMarkdown } from '../src/features/learn/markdown'
@@ -20,13 +20,13 @@ export async function learnPageBodies(escape: (text: string) => string, generate
   const wrap = (body: string) => '<main id="main-content" class="learn-wrap learn-static">' + body + '</main>'
   const catalog = (items: typeof lessons) => list(items.map(item => link(lessonPath(item), item.title) + ' · ' + escape(learnLevels[item.level] + ' · ' + item.summary)))
   const back = '<p>' + link('/learn', '← 前端教學') + '</p>'
-  const routes = [projectPath, ...learnTopicKeys.map(topic => '/learn/' + topic), ...lessons.map(lessonPath)]
+  const routes = [...learnProjects.map(projectPath), ...learnTopicKeys.map(topic => '/learn/' + topic), ...lessons.map(lessonPath)]
 
   if (new Set(lessons.map(item => item.id)).size !== lessons.length || new Set(routes).size !== routes.length) {
     throw new Error('Duplicate lesson IDs or learning routes')
   }
 
-  for (const item of [...lessons, { ...learnProject, starterFormat: undefined }]) {
+  for (const item of [...lessons, ...learnProjects]) {
     for (const key of [item.demo, item.starter]) {
       if (!/^[a-z0-9-]+$/.test(key)) throw new Error('Invalid learning asset: ' + key)
     }
@@ -36,8 +36,9 @@ export async function learnPageBodies(escape: (text: string) => string, generate
   }
 
   pages.set('/learn', wrap(heading('前端教學', '從網頁結構、版面到互動，練習七個前端主題，做出第一個響應式作品。')
-    + '<h2>初階學習路線</h2>' + list(learnTopicKeys.map(topic => link('/learn/' + topic, learnTopics[topic].label)))
-    + '<h2>課程目錄</h2>' + catalog(lessons) + '<p>' + link(projectPath, '初階專題 · ' + learnProject.title) + '</p>'))
+    + '<h2>七個學習主題</h2>' + list(learnTopicKeys.map(topic => link('/learn/' + topic, learnTopics[topic].label)))
+    + '<h2>課程目錄</h2>' + catalog(lessons) + '<h2>實作專題</h2>'
+    + list(learnProjects.map(project => link(projectPath(project), learnLevels[project.level] + ' · ' + project.title)))))
   for (const topic of learnTopicKeys) {
     pages.set('/learn/' + topic, wrap(back + heading(learnTopics[topic].label + ' 教學', learnTopics[topic].description)
       + '<h2>課程目錄</h2>' + catalog(lessons.filter(item => item.topic === topic))))
@@ -60,12 +61,14 @@ export async function learnPageBodies(escape: (text: string) => string, generate
       + '<p>開啟 JavaScript 即可檢查答案與保存進度。</p></div>'))
   }
 
-  for (const prerequisite of learnProject.prerequisites) verifyPrerequisites(prerequisite)
-  pages.set(projectPath, wrap(back + heading(learnProject.title, learnProject.description)
-    + '<h2>製作步驟</h2><ol>' + learnProject.steps.map(step => '<li>' + escape(step) + '</li>').join('') + '</ol>'
-    + '<h2>交付與自評</h2><p>' + escape(learnProject.submission) + '</p>'
-    + list(learnProject.rubric.map(({ label, points, evidence }) => escape(label + '（' + points + ' 分）' + evidence)))
-    + '<p><a href="' + escape(starterPath(learnProject.starter)) + '" download>下載專題起始檔</a> · '
-    + link(demoPath(learnProject.demo), '開啟範例') + '</p>'))
+  for (const project of learnProjects) {
+    for (const prerequisite of project.prerequisites) verifyPrerequisites(prerequisite)
+    pages.set(projectPath(project), wrap(back + heading(project.title, project.description)
+      + '<h2>製作步驟</h2><ol>' + project.steps.map(step => '<li>' + escape(step) + '</li>').join('') + '</ol>'
+      + '<h2>交付與自評</h2><p>' + escape(project.submission) + '</p>'
+      + list(project.rubric.map(({ label, points, evidence }) => escape(label + '（' + points + ' 分）' + evidence)))
+      + '<p><a href="' + escape(starterPath(project.starter, project.starterFormat)) + '" download>下載專題起始檔</a> · '
+      + link(demoPath(project.demo), '開啟範例') + '</p>'))
+  }
   return pages
 }

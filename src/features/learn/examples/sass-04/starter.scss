@@ -1,0 +1,3 @@
+body { --panel: #fff; --ink: #1d2850; }
+body[data-theme='dark'] { --panel: #202943; --ink: #f0f3ff; }
+// TODO 用帶內距參數的 mixin 整理兩種密度，並在卡片使用主題變數。

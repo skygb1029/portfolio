@@ -1,0 +1,13 @@
+<main><h1>設計工作坊報名</h1>
+  <!-- TODO 新增欄位約束，並把兩個 error id 對應到輸入欄位。 -->
+  <form novalidate id="booking">
+    <p><label for="email">聯絡 Email</label></p>
+    <input id="email" name="email" type="text">
+    <p id="email-error" class="error"></p>
+    <p><label for="seats">報名名額</label></p>
+    <input id="seats" name="seats" type="number" >
+    <p id="seats-error" class="error"></p>
+    <button type="submit">驗證報名</button>
+    <p role="status" id="form-status"></p>
+  </form>
+</main>

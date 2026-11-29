@@ -1,0 +1,11 @@
+<main><h1>驗證外部商品資料</h1>
+  <div class="controls">
+    <label for="payload">測試回應</label>
+    <select id="payload">
+      <option value="ok">正常商品</option><option value="empty">空陣列</option>
+      <option value="missing">缺少名稱</option><option value="wrong">價格為字串</option>
+      <option value="negative">價格為負值</option><option value="null">null</option>
+    </select>
+  </div>
+  <p id="result" role="status"></p>
+</main>

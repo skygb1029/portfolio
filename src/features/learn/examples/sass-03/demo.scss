@@ -1,0 +1,3 @@
+@use 'demo-index' as kit;
+.product-heading { color: kit.$ink; }
+.tag { @include kit.badge; }

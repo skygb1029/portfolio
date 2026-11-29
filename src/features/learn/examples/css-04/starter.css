@@ -1,0 +1,2 @@
+body { --surface: #fff; --text: #1d2850; }
+/* TODO 補深色主題、讓元件讀取 token，並尊重系統動態偏好。 */

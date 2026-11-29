@@ -1,0 +1,7 @@
+.slot { width: min(100%, var(--slot-width, 560px)); container: product / inline-size; }
+.product { display: grid; gap: .9rem; overflow-wrap: anywhere; }
+.product h2 { font-size: clamp(1.1rem, 5cqi, 1.7rem); }
+.sample { display: grid; place-items: center; min-height: 5rem; border-radius: .5rem; color: #1b335f; background: #cadcff; }
+@container product (min-width: 420px) {
+  .product { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+}

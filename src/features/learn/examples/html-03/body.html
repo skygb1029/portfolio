@@ -1,0 +1,12 @@
+<main><h1>設計工作坊報名</h1>
+  <form novalidate id="booking">
+    <p><label for="email">聯絡 Email</label></p>
+    <input id="email" name="email" type="email" required aria-describedby="email-error">
+    <p id="email-error" class="error"></p>
+    <p><label for="seats">報名名額</label></p>
+    <input id="seats" name="seats" type="number" min="1" max="8" required aria-describedby="seats-error">
+    <p id="seats-error" class="error"></p>
+    <button type="submit">驗證報名</button>
+    <p role="status" id="form-status"></p>
+  </form>
+</main>

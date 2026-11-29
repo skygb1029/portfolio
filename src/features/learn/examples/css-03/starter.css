@@ -1,0 +1,6 @@
+.slot { width: min(100%, var(--slot-width, 560px)); /* TODO 建立 inline-size 容器。 */ }
+.product { display: grid; gap: .9rem; overflow-wrap: anywhere; }
+.product h2 { font-size: 1.2rem; }
+.sample { display: grid; place-items: center; min-height: 5rem; border-radius: .5rem; color: #1b335f; background: #cadcff; }
+
+/* TODO 加入具名容器達 420px 時的雙欄規則。 */

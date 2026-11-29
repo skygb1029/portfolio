@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { demoPath } from './catalog'
-defineProps<{ demo: string; title: string; tall?: boolean }>()
+defineProps<{ demo: string; title: string; tall?: boolean; forms?: boolean }>()
 </script>
 
 <template>
@@ -11,7 +11,7 @@ defineProps<{ demo: string; title: string; tall?: boolean }>()
     </div>
     <iframe
       :src="demoPath(demo)" :title="title + '的操作範例'" :class="{ 'learn-preview-tall': tall }"
-      loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer"
+      loading="lazy" :sandbox="forms ? 'allow-scripts allow-forms' : 'allow-scripts'" referrerpolicy="no-referrer"
     ></iframe>
   </div>
 </template>

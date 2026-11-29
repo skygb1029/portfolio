@@ -1,0 +1,12 @@
+<main><h1 class="product-heading">模組共用的商品版型</h1>
+  <button type="button" id="toggle" aria-expanded="true">切換設計標記</button>
+  <section class="card" id="tags"><h2>共用型式</h2><span class="tag">桌面</span> <span class="tag">生活</span></section>
+</main>
+<script>
+  const toggle = document.getElementById('toggle')
+  const panel = document.getElementById('tags')
+  toggle.addEventListener('click', () => {
+    panel.hidden = !panel.hidden
+    toggle.setAttribute('aria-expanded', String(!panel.hidden))
+  })
+</script>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { findLesson, learnLevels, learnProject, learnTopicKeys, learnTopics, lessonPath, lessons, projectPath } from './catalog'
+import { findLesson, learnLevels, learnProjects, learnTopicKeys, learnTopics, lessonPath, lessons, projectPath } from './catalog'
 import type { LearnLevel, LearnTopic } from './catalog'
 import LearnMissing from './LearnMissing.vue'
 import { useLearnProgress } from './progress'
@@ -47,11 +47,11 @@ function updateQuery(nextLevel = level.value) {
         <p>從網頁結構、版面到互動，練習七個前端主題，做出第一個響應式作品。</p>
         <div class="learn-actions">
           <RouterLink :to="lessonPath(nextLesson)" class="learn-primary">{{ lastLesson ? '繼續上次的課程' : '從第一堂開始' }}</RouterLink>
-          <RouterLink :to="projectPath" class="learn-secondary">查看實作專題</RouterLink>
+          <a href="#learn-projects" class="learn-secondary">查看實作專題</a>
         </div>
       </div>
       <div class="learn-hero-track">
-        <div class="learn-track-header"><h2>初階學習路線</h2><span>完成 {{ completed }}／{{ lessons.length }} 堂</span></div>
+        <div class="learn-track-header"><h2>七個學習主題</h2><span>完成 {{ completed }}／{{ lessons.length }} 堂</span></div>
         <ol>
           <li v-for="entry in learnTopicKeys" :key="entry">
             <span :class="'learn-track-symbol learn-track-' + entry" aria-hidden="true">{{ learnTopics[entry].symbol }}</span>
@@ -98,14 +98,17 @@ function updateQuery(nextLevel = level.value) {
         </article>
       </div>
       <div v-else class="learn-empty">
-        <p>{{ level && level !== 'beginner' ? '這個程度目前還沒有已開放的課程。' : '找不到符合條件的課程。' }}</p>
+        <p>{{ level && !lessons.some(lesson => lesson.level === level) ? '這個程度目前還沒有已開放的課程。' : '找不到符合條件的課程。' }}</p>
         <button type="button" class="learn-button" @click="search = ''; updateQuery('')">清除篩選</button>
       </div>
     </section>
 
-    <section v-if="!topic" class="learn-project-strip" aria-labelledby="learn-project-title">
-      <div><h2 id="learn-project-title">初階專題 · {{ learnProject.title }}</h2><p>{{ learnProject.description }}</p></div>
-      <RouterLink class="learn-secondary" :to="projectPath">看專題規格</RouterLink>
+    <section v-if="!topic" id="learn-projects" class="learn-directory" aria-labelledby="learn-project-title">
+      <h2 id="learn-project-title">實作專題</h2>
+      <article v-for="project in learnProjects" :key="project.slug" class="learn-project-strip">
+        <div><h3>{{ learnLevels[project.level] }} · {{ project.title }}</h3><p>{{ project.description }}</p></div>
+        <RouterLink class="learn-secondary" :to="projectPath(project)">查看{{ learnLevels[project.level] }}專題</RouterLink>
+      </article>
     </section>
   </div>
 </template>

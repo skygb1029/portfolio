@@ -1,0 +1,12 @@
+body { --panel: #fff; --ink: #1d2850; }
+body[data-theme='dark'] { --panel: #202943; --ink: #f0f3ff; }
+
+@mixin panel($padding) {
+  padding: $padding;
+  border-radius: .75rem;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.compact { @include panel(12px); }
+.spacious { @include panel(24px); }

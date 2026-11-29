@@ -1,0 +1,19 @@
+<main class="comparison"><h1>選物比較表</h1>
+  <picture>
+    <source media="(max-width: 320px)" srcset="@@catalog-320.jpg@@">
+    <img src="@@catalog-320.jpg@@" srcset="@@catalog-320.jpg@@ 320w, @@catalog-640.jpg@@ 640w"
+      sizes="(max-width: 620px) calc(100vw - 36px), 576px"
+      width="640" height="360" alt="選物商品型錄畫面">
+  </picture>
+  <p id="image-choice" role="status"></p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="可左右捲動的商品比較表">
+    <table>
+      <caption>商品價格與保固</caption>
+      <thead><tr><th scope="col">商品</th><th scope="col">分類</th><th scope="col">價格</th><th scope="col">保固</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">工作桌燈</th><td>桌面</td><td>980 元</td><td>兩年</td></tr>
+        <tr><th scope="row">陶瓷咖啡杯</th><td>生活</td><td>320 元</td><td>一年</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>

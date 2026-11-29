@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import LearnDemo from './LearnDemo.vue'
 import LearnMissing from './LearnMissing.vue'
-import { findLesson, learnLevels, learnTopics, lessonBodyFile, lessonPath, lessons, projectPath, starterPath } from './catalog'
+import { findLesson, learnLevels, learnProjects, learnTopics, lessonBodyFile, lessonPath, lessons, projectPath, starterPath } from './catalog'
 import { renderLessonMarkdown } from './markdown'
 import { useLearnProgress } from './progress'
 
@@ -12,7 +12,12 @@ const files = import.meta.glob<string>('./content/*.md', { query: '?raw', import
 const lesson = computed(() => lessons.find(item => item.topic === route.params.topic && item.slug === route.params.lesson))
 const body = computed(() => lesson.value && renderLessonMarkdown(files['./content/' + lessonBodyFile(lesson.value)] || '', true))
 const prerequisites = computed(() => (lesson.value?.prerequisites || []).map(findLesson).filter(item => item !== undefined))
-const nextLesson = computed(() => lesson.value && lessons[lessons.indexOf(lesson.value) + 1])
+const nextLesson = computed(() => {
+  if (!lesson.value) return
+  const level = lesson.value.level
+  return lessons.slice(lessons.indexOf(lesson.value) + 1).find(item => item.level === level)
+})
+const project = computed(() => learnProjects.find(item => item.level === lesson.value?.level))
 const starterFile = computed(() => lesson.value && starterPath(lesson.value.starter, lesson.value.starterFormat))
 const { progress, storageUnavailable, visit, complete } = useLearnProgress()
 const completed = computed(() => Boolean(lesson.value && progress.value.entries[lesson.value.id]?.completedAt))
@@ -89,7 +94,7 @@ async function copyExample(event: MouseEvent) {
         </section>
         <div class="learn-prose" @click="copyExample" v-html="body?.html"></div>
         <p class="sr-only" role="status">{{ copyFeedback }}</p>
-        <LearnDemo :demo="lesson.demo" :title="lesson.title" />
+        <LearnDemo :demo="lesson.demo" :title="lesson.title" :forms="lesson.demoForms" />
         <section id="lesson-exercise" class="learn-panel learn-exercise">
           <h2>動手練習</h2>
           <p>{{ lesson.exercise.task }}</p>
@@ -125,9 +130,9 @@ async function copyExample(event: MouseEvent) {
           <button type="button" class="learn-button" :disabled="!canComplete || completed" @click="finishLesson">{{ completed ? '已完成' : '標記為已完成' }}</button>
         </section>
         <nav class="learn-next" aria-label="下一步">
-          <RouterLink v-if="lesson.practiceTopic" :to="{ path: '/interview-practice', query: { topic: lesson.practiceTopic, level: 'beginner' } }">練習相關面試題 ↗</RouterLink>
+          <RouterLink v-if="lesson.practiceTopic" :to="{ path: '/interview-practice', query: { topic: lesson.practiceTopic, level: lesson.level } }">練習相關面試題 ↗</RouterLink>
           <RouterLink v-if="nextLesson" :to="lessonPath(nextLesson)">下一堂 · {{ nextLesson.title }} →</RouterLink>
-          <RouterLink v-else :to="projectPath">前往實作專題 →</RouterLink>
+          <RouterLink v-else-if="project" :to="projectPath(project)">前往實作專題 →</RouterLink>
         </nav>
       </article>
     </div>

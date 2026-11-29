@@ -1,0 +1,35 @@
+import { expect, test } from '@playwright/test'
+
+test('網址往返、錯誤重試與競態', async ({ page }) => {
+  const entry = process.env.ACADEMY_REFERENCE === '1' ? '/?reference=1' : '/'
+  await page.goto(entry)
+  const query = page.getByLabel('搜尋商品')
+  const submit = page.getByRole('button', { name: '套用篩選' })
+  const status = page.getByRole('status')
+  await expect(status).toHaveText('找到 6 項商品')
+  await query.fill('燈')
+  await page.getByLabel('商品分類').selectOption('desk')
+  await submit.click()
+  await expect(status).toHaveText('找到 1 項商品')
+  await expect(page).toHaveURL(/category=desk/)
+  await page.getByRole('link', { name: '查看工作桌燈' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('工作桌燈')
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('工作桌燈')
+  await page.getByRole('link', { name: /返回篩選結果/ }).click()
+  await expect(query).toHaveValue('燈')
+
+  await page.getByText('測試載入、錯誤與競態').click()
+  await page.getByRole('button', { name: '下次查詢失敗' }).click()
+  await submit.click()
+  await expect(status).toContainText('HTTP 503')
+  await page.getByRole('button', { name: '重試同一條件' }).click()
+  await expect(status).toHaveText('找到 1 項商品')
+
+  await page.getByRole('button', { name: '比較早／晚請求' }).click()
+  await expect(page.getByRole('link', { name: '查看工作桌燈' })).toBeVisible()
+  await page.waitForTimeout(900)
+  await expect(query).toHaveValue('燈')
+  await expect(page.getByRole('link', { name: '查看工作桌燈' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '查看陶瓷咖啡杯' })).toHaveCount(0)
+})

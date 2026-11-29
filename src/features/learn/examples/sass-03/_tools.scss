@@ -1,0 +1,8 @@
+@use 'tokens';
+@mixin badge {
+  display: inline-block;
+  padding: .35rem .6rem;
+  border-radius: tokens.$radius;
+  background: tokens.$soft;
+  color: tokens.$ink;
+}

@@ -6,18 +6,25 @@ import { compile } from 'sass'
 import ts from 'typescript'
 import type { Plugin } from 'vite'
 import { compileScript, parse } from 'vue/compiler-sfc'
-import { demoPath, learnTopics, lessons, starterPath, type Lesson } from '../src/features/learn/catalog'
+import { demoPath, learnProjects, lessons, starterPath, type Lesson } from '../src/features/learn/catalog'
 
 const examplesDir = resolve('src/features/learn/examples')
+const demoPolicy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
+const catalogProject = learnProjects.find(project => project.starterFormat === 'zip')!
+const units = [
+  ...lessons.filter(lesson => lesson.starterFormat === 'zip'),
+  { ...catalogProject, id: catalogProject.demo, topic: 'vue' as const },
+]
+type AssetUnit = Pick<Lesson, 'id' | 'title' | 'topic' | 'demo' | 'starter' | 'starterFormat' | 'level'>
 
 const frameworkSetups = {
   vue: {
-    component: 'Lesson.vue', entryFile: 'main.js', helpers: ['SearchBox.vue'],
+    component: 'Lesson.vue', entryFile: 'main.js',
     entry: (component: string) => "import { createApp } from 'vue'\nimport Lesson from '" + component
       + "'\ncreateApp(Lesson).mount('#demo-root')\n",
   },
   react: {
-    component: 'Lesson.jsx', entryFile: 'main.jsx', helpers: ['SearchBox.jsx'],
+    component: 'Lesson.jsx', entryFile: 'main.jsx',
     entry: (component: string) => "import { createRoot } from 'react-dom/client'\nimport Lesson from '" + component
       + "'\ncreateRoot(document.getElementById('demo-root')).render(<Lesson />)\n",
   },
@@ -31,7 +38,7 @@ const vueSfc: EsbuildPlugin = {
       const parsed = parse(source, { filename: path })
       if (parsed.errors.length) throw new Error(parsed.errors.join('\n'))
       const script = compileScript(parsed.descriptor, { id: basename(path), inlineTemplate: true, isProd: true })
-      return { contents: script.content, loader: 'js', resolveDir: dirname(path) }
+      return { contents: script.content, loader: parsed.descriptor.scriptSetup?.lang === 'ts' ? 'ts' : 'js', resolveDir: dirname(path) }
     })
   },
 }
@@ -58,23 +65,34 @@ function inlineStyle(contents: string) {
   return '<style>' + contents.replace(/<\/style/gi, '<\\/style') + '</style>'
 }
 
-async function frameworkExample(lesson: Lesson, folder: string, styles: string, starterFiles: Record<string, Uint8Array>) {
+async function frameworkExample(lesson: AssetUnit, folder: string, styles: string, starterFiles: Record<string, Uint8Array>) {
   if (lesson.topic !== 'vue' && lesson.topic !== 'react') throw new Error('Invalid framework lesson ' + lesson.id)
   const setup = frameworkSetups[lesson.topic]
   const extension = setup.component.split('.').pop()!
   const sharedProjects = join(examplesDir, 'projects.js')
-  const files = await readdir(folder)
   starterFiles[setup.component] = await readFile(join(folder, 'starter.' + extension))
   starterFiles['projects.js'] = await readFile(sharedProjects)
-  for (const helper of setup.helpers) {
-    if (files.includes(helper)) starterFiles[helper] = await readFile(join(folder, helper))
+  const entry = starterFiles['mount.js'] ? strFromU8(starterFiles['mount.js']) : setup.entry('./' + setup.component)
+  if (lesson.id === catalogProject.demo) {
+    starterFiles['Reference.vue'] = await readFile(join(folder, 'demo.vue'))
+    starterFiles[setup.entryFile] = strToU8("import Reference from './Reference.vue'\n"
+      + entry.replace('createApp(Lesson)', "createApp(new URLSearchParams(location.search).has('reference') ? Reference : Lesson)"))
+  } else {
+    starterFiles[setup.entryFile] = strToU8(entry)
   }
-  starterFiles[setup.entryFile] = strToU8(setup.entry('./' + setup.component))
   const root = '<main id="demo-root"></main>'
   const scriptTag = '<script type="module" src="./' + setup.entryFile + '"></script>'
-  starterFiles['index.html'] = strToU8(renderDocument(lesson.title, '<link rel="stylesheet" href="./styles.css">', root + '\n' + scriptTag))
+  let stylesheet = '<link rel="stylesheet" href="./styles.css">'
+  if (starterFiles['style.css']) {
+    stylesheet += '\n<link rel="stylesheet" href="./style.css">'
+    styles += '\n' + strFromU8(starterFiles['style.css'])
+  }
+  starterFiles['index.html'] = strToU8(renderDocument(lesson.title, stylesheet, root + '\n' + scriptTag))
   const bundle = await build({
-    stdin: { contents: setup.entry('./demo.' + extension), loader: lesson.topic === 'vue' ? 'js' : 'jsx', resolveDir: folder },
+    stdin: {
+      contents: entry.replace('./' + setup.component, './demo.' + extension),
+      loader: lesson.topic === 'vue' ? 'js' : 'jsx', resolveDir: folder,
+    },
     bundle: true, write: false, minify: true, target: 'es2020', format: 'iife', jsx: 'automatic',
     legalComments: 'inline',
     define: {
@@ -98,7 +116,7 @@ async function frameworkExample(lesson: Lesson, folder: string, styles: string, 
   return renderDocument(lesson.title, inlineStyle(styles), root + '\n' + inlineScript(javascript))
 }
 
-async function compilerExample(lesson: Lesson, folder: string, styles: string, starterFiles: Record<string, Uint8Array>) {
+async function compilerExample(lesson: AssetUnit, folder: string, styles: string, starterFiles: Record<string, Uint8Array>) {
   const sass = lesson.topic === 'sass'
   const extension = sass ? 'scss' : 'ts'
   const sourceFile = join(folder, 'demo.' + extension)
@@ -127,26 +145,58 @@ async function compilerExample(lesson: Lesson, folder: string, styles: string, s
   return renderDocument(lesson.title, inlineStyle(styles), body + sourcePanels(source, output, 'JavaScript') + inlineScript(output))
 }
 
+async function webExample(lesson: AssetUnit, folder: string, styles: string, starterFiles: Record<string, Uint8Array>) {
+  const files = await readdir(folder)
+  const css = files.includes('style.css') ? await readFile(join(folder, 'style.css'), 'utf8') : ''
+  const body = await readFile(join(folder, 'body.html'), 'utf8')
+  const learnerBody = files.includes('starter.html') ? await readFile(join(folder, 'starter.html'), 'utf8') : body
+  if (css) starterFiles['style.css'] = files.includes('starter.css')
+    ? await readFile(join(folder, 'starter.css')) : strToU8(css)
+  let script = ''
+  if (files.includes('demo.js')) {
+    const result = await build({ entryPoints: [join(folder, 'demo.js')], bundle: true, write: false, format: 'iife', target: 'es2020' })
+    script = inlineScript(result.outputFiles[0]!.text)
+    starterFiles['app.js'] = await readFile(join(folder, files.includes('starter.js') ? 'starter.js' : 'demo.js'))
+  }
+  const stylesheet = '<link rel="stylesheet" href="./styles.css">'
+    + (css ? '\n<link rel="stylesheet" href="./style.css">' : '')
+  const starterScript = script ? '\n<script type="module" src="./app.js"></script>' : ''
+  starterFiles['index.html'] = strToU8(renderDocument(lesson.title, stylesheet, learnerBody.replace(/@@([\w.-]+)@@/g, './$1') + starterScript))
+  const inlineBody = body.replace(/@@([\w.-]+\.jpg)@@/g, (_, file: string) => {
+    const bytes = starterFiles[file]
+    if (!bytes) throw new Error('Missing image ' + file)
+    return 'data:image/jpeg;base64,' + Buffer.from(bytes).toString('base64')
+  })
+  return renderDocument(lesson.title, inlineStyle(styles + '\n' + css), inlineBody + script)
+}
+
 export async function createLearnAssets() {
   const styles = await readFile(join(examplesDir, 'styles.css'), 'utf8')
   const generated = new Map<string, Uint8Array>()
-  await Promise.all(lessons.filter(lesson => lesson.starterFormat === 'zip').map(async lesson => {
-    if (!Object.hasOwn(learnTopics, lesson.topic)) throw new Error('Unknown lesson topic: ' + lesson.topic)
+  await Promise.all(units.map(async lesson => {
     const folder = join(examplesDir, lesson.id)
-    const toolchain = join(examplesDir, 'toolchains', lesson.topic)
-    const projectFiles = ['package.json', 'pnpm-lock.yaml', 'README.md']
-    if (lesson.topic === 'typescript') projectFiles.push('tsconfig.json')
-    if (lesson.topic === 'vue' || lesson.topic === 'react') projectFiles.push('vite.config.mjs')
+    const framework = lesson.topic === 'vue' || lesson.topic === 'react'
+    const compiler = lesson.topic === 'sass' || lesson.topic === 'typescript'
+    let profile: string = compiler || framework ? lesson.topic : 'web'
+    if (lesson.id === catalogProject.demo) profile = 'vue-catalog'
+    else if (framework && lesson.level === 'intermediate') profile += '-intermediate'
+    const toolchain = join(examplesDir, 'toolchains', profile)
+    const projectFiles = (await readdir(toolchain, { withFileTypes: true })).filter(file => file.isFile()).map(file => file.name)
     const starterFiles: Record<string, Uint8Array> = Object.fromEntries(
       await Promise.all(projectFiles.map(async name => [name, await readFile(join(toolchain, name))] as const)),
     )
+    for (const file of await readdir(folder, { withFileTypes: true })) {
+      if (!file.isFile() || /^(demo\.|starter\.|body\.html$|_demo-)/.test(file.name)) continue
+      starterFiles[file.name] = await readFile(join(folder, file.name))
+    }
     starterFiles['styles.css'] = strToU8(styles)
-    const render = lesson.topic === 'vue' || lesson.topic === 'react' ? frameworkExample : compilerExample
+    const render = framework ? frameworkExample : compiler ? compilerExample : webExample
     const demo = await render(lesson, folder, styles, starterFiles)
     const demoUrl = demoPath(lesson.demo)
     const downloadUrl = starterPath(lesson.starter, lesson.starterFormat)
     if (generated.has(demoUrl) || generated.has(downloadUrl)) throw new Error('Duplicate asset for ' + lesson.id)
-    generated.set(demoUrl, strToU8(demo))
+    const restrictedDemo = demo.replace('<title>', '<meta http-equiv="Content-Security-Policy" content="' + demoPolicy + '">\n<title>')
+    generated.set(demoUrl, strToU8(restrictedDemo))
     generated.set(downloadUrl, zipSync(starterFiles))
   }))
   return generated
@@ -157,7 +207,6 @@ export function learnPreviewAssets(): Plugin {
     name: 'academy-dev-assets',
     apply: 'serve',
     configureServer(server) {
-      const units = lessons.filter(lesson => lesson.starterFormat === 'zip')
       const paths = new Set(units.flatMap(lesson => [demoPath(lesson.demo), starterPath(lesson.starter, lesson.starterFormat)]))
       let assets: ReturnType<typeof createLearnAssets> | undefined
       server.watcher.on('all', (_event, path) => {

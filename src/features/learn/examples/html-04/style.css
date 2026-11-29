@@ -1,0 +1,7 @@
+.comparison { max-width: 576px; }
+img { display: block; max-width: 100%; height: auto; border-radius: .55rem; }
+.table-scroll { overflow: auto; }
+table { min-width: 28rem; width: 100%; border-collapse: collapse; background: white; }
+caption { padding: .45rem; text-align: left; font-weight: 700; }
+th, td { padding: .6rem; border: 1px solid #a9b8d1; text-align: left; }
+thead { background: #e3ebff; }

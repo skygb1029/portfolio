@@ -1,4 +1,6 @@
 import { nextLessons } from './nextLessons'
+import { intermediateLessons } from './intermediateLessons'
+import { intermediateProject } from './intermediateProject'
 
 export const learnTopics = {
   html: { label: 'HTML', symbol: '</>', description: '從語意結構、連結與圖片開始，完成可使用的網頁表單。' },
@@ -31,6 +33,7 @@ export interface Lesson {
   goals: readonly string[]
   keywords: readonly string[]
   demo: string
+  demoForms?: boolean
   starter: string
   starterFormat?: 'zip'
   tools?: string
@@ -160,11 +163,30 @@ export const lessons: readonly Lesson[] = [
     },
   },
   ...nextLessons,
+  ...intermediateLessons,
 ]
 
-export const learnProject = {
+export interface LearnProject {
+  slug: string
+  title: string
+  description: string
+  level: LearnLevel
+  duration: string
+  steps: readonly string[]
+  submission: string
+  prerequisites: readonly string[]
+  demo: string
+  demoForms?: boolean
+  starter: string
+  starterFormat?: 'zip'
+  rubric: readonly { label: string; points: number; evidence: string }[]
+}
+
+const beginnerProject: LearnProject = {
   slug: 'responsive-portfolio',
   title: '響應式作品列表',
+  level: 'beginner',
+  duration: '約 2–3 小時',
   description: '整合語意 HTML、可換欄的 CSS 與 JavaScript 搜尋，交付一頁能展示的作品清單。',
   steps: [
     '先建立有標題、主內容區與搜尋表單的 HTML 頁面，讓欄位有可點擊的標籤。',
@@ -182,11 +204,13 @@ export const learnProject = {
     { label: '程式與測試品質', points: 25, evidence: '資料、篩選與畫面更新分工清楚，附一筆空結果與一筆大小寫測試。' },
     { label: '交付說明', points: 10, evidence: '附啟動方式、測試步驟及小螢幕與桌面截圖。' },
   ],
-} as const
+}
+
+export const learnProjects = [beginnerProject, intermediateProject] as const
 
 export const learnTopicKeys = Object.keys(learnTopics) as LearnTopic[]
 export const lessonPath = (lesson: Lesson) => `/learn/${lesson.topic}/${lesson.slug}`
-export const projectPath = `/learn/projects/${learnProject.slug}`
+export const projectPath = (project: LearnProject) => `/learn/projects/${project.slug}`
 export const lessonBodyFile = (lesson: Lesson) => `${lesson.id}.md`
 export const starterPath = (key: string, format = 'html') => `/learn-assets/starters/${key}.${format}`
 export const demoPath = (key: string) => `/learn-assets/demos/${key}.html`
@@ -198,5 +222,5 @@ export const learnPages = [
     path: `/learn/${topic}`, title: `${learnTopics[topic].label} 教學`, description: learnTopics[topic].description,
   })),
   ...lessons.map(lesson => ({ path: lessonPath(lesson), title: lesson.title, description: lesson.summary, article: true })),
-  { path: projectPath, title: learnProject.title, description: learnProject.description, article: true },
+  ...learnProjects.map(project => ({ path: projectPath(project), title: project.title, description: project.description, article: true })),
 ]
