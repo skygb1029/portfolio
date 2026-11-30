@@ -16,6 +16,11 @@
         <p>你可以在報表按「中斷連線」，或關閉頁面以清除畫面和當前存取權杖。若要撤銷 Google 帳戶上的應用程式授權，可到 <a class="underline" href="https://myaccount.google.com/connections">Google 帳戶的第三方連結設定</a> 移除應用程式存取權。</p>
       </section>
       <section>
+        <h2 class="mb-2 text-xl font-semibold">前端教學的匿名學習統計</h2>
+        <p>作品集記錄課程代號、開啟時間、是否答對測驗、互動範例是否啟動及失敗類型。當次閱覽使用暫時的隨機代號防止重複計數，伺服器只保存事件雜湊。學習統計不儲存學員的程式碼、填寫內容、作答選項、帳號或 IP 位址。開啟瀏覽器的 Global Privacy Control 或 Do Not Track 時，會略過這些學習事件。</p>
+        <p class="mt-2">管理者的學習報表只顯示彙總計數。若使用 Google 連線，伺服器會用短效權杖向 Google 確認 Portfolio 報表讀取權限，並在當次請求後捨棄權杖。</p>
+      </section>
+      <section>
         <h2 class="mb-2 text-xl font-semibold">聯絡方式</h2>
         <p>報表資料或授權如有疑問，請透過 <RouterLink class="underline" to="/contact">Portfolio 聯絡頁</RouterLink> 與 JR JIM 聯繫。</p>
       </section>

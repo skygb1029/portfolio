@@ -3,5 +3,5 @@ import './learn.css'
 </script>
 
 <template>
-  <RouterView />
+  <div data-clarity-mask="true"><RouterView /></div>
 </template>

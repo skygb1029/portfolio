@@ -7,10 +7,12 @@ import ts from 'typescript'
 import type { Plugin } from 'vite'
 import { compileScript, parse } from 'vue/compiler-sfc'
 import { demoPath, learnProjects, lessons, starterPath, type Lesson } from '../src/features/learn/catalog'
+import { demoStatusType } from '../src/features/learn/learningStats'
 
 const examplesDir = resolve('src/features/learn/examples')
 const demoPolicy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
 const zipProjects = learnProjects.filter(project => project.starterFormat === 'zip')
+const staticDemos = [...lessons, ...learnProjects].filter(item => item.starterFormat !== 'zip')
 const projectsWithReference = new Set(zipProjects.map(project => project.demo))
 const units = [
   ...lessons.filter(lesson => lesson.starterFormat === 'zip'),
@@ -60,6 +62,37 @@ function sourcePanels(source: string, output: string, label: string) {
 
 function inlineScript(contents: string) {
   return '<script>' + contents.replace(/<\/script/gi, '<\\/script') + '</script>'
+}
+
+const startupBridge = inlineScript(`(() => {
+  if (window.parent === window) return;
+  const marker = ${JSON.stringify(demoStatusType)};
+  let observer;
+  let done = false;
+  const report = status => {
+    if (done) return;
+    done = true;
+    observer?.disconnect();
+    window.removeEventListener('error', fail);
+    window.removeEventListener('unhandledrejection', fail);
+    window.parent.postMessage(marker + ':' + status, '*');
+  };
+  const fail = () => report('failed');
+  window.addEventListener('error', fail);
+  window.addEventListener('unhandledrejection', fail);
+  window.addEventListener('load', () => {
+    if (done) return;
+    const root = document.getElementById('demo-root');
+    if (!root || root.firstChild) return report('ready');
+    observer = new MutationObserver(() => {
+      if (root.firstChild) report('ready');
+    });
+    observer.observe(root, { childList: true });
+  }, { once: true });
+})();`)
+
+function instrumentDemo(html: string) {
+  return html.replace('</head>', () => startupBridge + '\n</head>')
 }
 
 function inlineStyle(contents: string) {
@@ -216,8 +249,12 @@ export async function createLearnAssets() {
     const downloadUrl = starterPath(lesson.starter, lesson.starterFormat)
     if (generated.has(demoUrl) || generated.has(downloadUrl)) throw new Error('Duplicate asset for ' + lesson.id)
     const restrictedDemo = demo.replace('<title>', '<meta http-equiv="Content-Security-Policy" content="' + demoPolicy + '">\n<title>')
-    generated.set(demoUrl, strToU8(restrictedDemo))
+    generated.set(demoUrl, strToU8(instrumentDemo(restrictedDemo)))
     generated.set(downloadUrl, zipSync(starterFiles))
+  }))
+  await Promise.all(staticDemos.map(async item => {
+    const path = demoPath(item.demo)
+    generated.set(path, strToU8(instrumentDemo(await readFile(resolve('public', path.slice(1)), 'utf8'))))
   }))
   return generated
 }
@@ -228,6 +265,7 @@ export function learnPreviewAssets(): Plugin {
     apply: 'serve',
     configureServer(server) {
       const paths = new Set(units.flatMap(lesson => [demoPath(lesson.demo), starterPath(lesson.starter, lesson.starterFormat)]))
+      for (const item of staticDemos) paths.add(demoPath(item.demo))
       let assets: ReturnType<typeof createLearnAssets> | undefined
       server.watcher.on('all', (_event, path) => {
         if (resolve(path).startsWith(examplesDir)) assets = undefined

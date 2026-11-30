@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import LearnDemo from './LearnDemo.vue'
 import LearnMissing from './LearnMissing.vue'
 import { findLesson, learnLevels, learnProjects, learnTopics, lessonBodyFile, lessonPath, lessons, projectPath, starterPath } from './catalog'
 import { renderLessonMarkdown } from './markdown'
 import { useLearnProgress } from './progress'
+import { startLearningVisit } from './learningVisit'
 
 const route = useRoute()
 const files = import.meta.glob<string>('./content/*.md', { query: '?raw', import: 'default', eager: true })
@@ -25,6 +26,7 @@ const answer = ref<number | null>(null)
 const quizFeedback = ref<'correct' | 'retry' | ''>('')
 const checks = ref<string[]>([])
 const copyFeedback = ref('')
+const learningVisit = shallowRef<ReturnType<typeof startLearningVisit>>()
 const canComplete = computed(() => Boolean(lesson.value && quizFeedback.value === 'correct' && checks.value.length === lesson.value.exercise.checks.length))
 
 watch(() => lesson.value?.id, id => {
@@ -32,12 +34,15 @@ watch(() => lesson.value?.id, id => {
   quizFeedback.value = ''
   checks.value = []
   copyFeedback.value = ''
+  learningVisit.value = id ? startLearningVisit(id) : undefined
   if (id) visit(id)
 }, { immediate: true })
 watch(answer, () => { quizFeedback.value = '' })
 
 function checkAnswer() {
-  if (lesson.value && answer.value !== null) quizFeedback.value = answer.value === lesson.value.exercise.quiz.correct ? 'correct' : 'retry'
+  if (!lesson.value || answer.value === null) return
+  quizFeedback.value = answer.value === lesson.value.exercise.quiz.correct ? 'correct' : 'retry'
+  if (quizFeedback.value === 'correct') learningVisit.value?.completeQuiz()
 }
 
 function finishLesson() {
@@ -94,7 +99,10 @@ async function copyExample(event: MouseEvent) {
         </section>
         <div class="learn-prose" @click="copyExample" v-html="body?.html"></div>
         <p class="sr-only" role="status">{{ copyFeedback }}</p>
-        <LearnDemo :demo="lesson.demo" :title="lesson.title" :forms="lesson.demoForms" />
+        <LearnDemo
+          :demo="lesson.demo" :title="lesson.title" :forms="lesson.demoForms"
+          @started="learningVisit?.startPractice()" @failed="learningVisit?.failPractice($event)"
+        />
         <section id="lesson-exercise" class="learn-panel learn-exercise">
           <h2>動手練習</h2>
           <p>{{ lesson.exercise.task }}</p>

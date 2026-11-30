@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { readJsonBody, sendNodeJson } from '../../lib/http.js'
 import { getSupabaseAdmin } from '../../lib/supabase/server.js'
+import { learningEventPrefix } from '../../src/features/learn/learningStats.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'OPTIONS') {
@@ -16,8 +17,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       meta?: Record<string, unknown>
     }
     const body = (req.body ?? await readJsonBody<AnalyticsEvent>(req).catch(() => null)) as AnalyticsEvent | null
-    if (typeof body?.event !== 'string' || !body.event.trim()) {
-      sendNodeJson(res, { error: 'event 為必填' }, 400)
+    if (typeof body?.event !== 'string' || !body.event.trim() || body.event.startsWith(learningEventPrefix)) {
+      sendNodeJson(res, { error: '無效的事件名稱' }, 400)
       return
     }
     const sb = getSupabaseAdmin()
@@ -52,7 +53,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const [waitlist, events] = await Promise.all([
       sb.from('waitlist').select('id', { count: 'exact', head: true }),
-      sb.from('analytics_events').select('event, product, created_at').order('created_at', { ascending: false }).limit(2000),
+      sb.from('analytics_events').select('event, product, created_at').not('event', 'like', learningEventPrefix + '%')
+        .order('created_at', { ascending: false }).limit(2000),
     ])
 
     const rows = events.data ?? []

@@ -112,6 +112,12 @@ const router = createRouter({
       meta: { title: 'Portfolio 流量報表' },
     },
     {
+        path: '/admin/learning-analytics',
+        name: 'admin-learning-analytics',
+        component: () => import('@/views/AdminLearningAnalyticsView.vue'),
+        meta: { title: '前端教學學習統計｜JR JIM' },
+      },
+      {
       path: '/admin/ops',
       name: 'admin-ops',
       component: () => import('@/views/AdminOpsView.vue'),

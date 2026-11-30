@@ -88,6 +88,7 @@ onBeforeUnmount(() => {
     <div class="ga-top">
       <div>
         <RouterLink class="ga-back" to="/admin/ops">← 營運監控</RouterLink>
+        <RouterLink class="ga-back" to="/admin/learning-analytics">前端教學學習統計 →</RouterLink>
         <h1>Portfolio 流量報表</h1>
         <p>Google Analytics 4 · Portfolio 網頁串流</p>
       </div>

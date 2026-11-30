@@ -83,6 +83,12 @@ git push
 - `VITE_WAITLIST_FORM_ACTION` — Google Form `formResponse` URL
 - `VITE_WAITLIST_ENTRY_NAME` / `EMAIL` / `PRODUCT` — 表單 entry ID
 
+## 前端教學學習統計
+
+- 正式環境使用 `SUPABASE_URL` 和 `SUPABASE_SERVICE_ROLE_KEY` 寫入 `analytics_events`。學習事件共用該表的 `learning:v1:` 事件前綴。服務角色金鑰只存於伺服器。
+- `/admin/learning-analytics` 的讀取權限由 Portfolio GA4 資源的唯讀授權驗證。也可設定僅供伺服器讀取的 `LEARNING_ANALYTICS_ADMIN_SECRET` 提供管理者登入；不要加上 `VITE_` 前綴。
+- 報表以近 7、28 或 90 天的課程開啟次數為分母，統計同次閱覽中的測驗答對率。範例啟動失敗率以實際載入頁內範例的閱覽次數為分母；同一閱覽重試仍只計一次失敗。報表發佈後開始累積資料。
+
 ---
 
 ## 驗證清單
