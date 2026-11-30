@@ -169,6 +169,13 @@ export const lessons: readonly Lesson[] = [
   ...advancedLessons,
 ]
 
+export interface ProjectCheck {
+  id: string
+  label: string
+  points: number
+  required?: boolean
+}
+
 export interface LearnProject {
   slug: string
   title: string
@@ -182,7 +189,7 @@ export interface LearnProject {
   demoForms?: boolean
   starter: string
   starterFormat?: 'zip'
-  rubric: readonly { label: string; points: number; evidence: string }[]
+  rubric: readonly { label: string; checks: readonly ProjectCheck[] }[]
 }
 
 const beginnerProject: LearnProject = {
@@ -197,15 +204,27 @@ const beginnerProject: LearnProject = {
     '用 JavaScript 接上不區分大小寫的搜尋、結果數、空狀態以及清除按鈕。',
     '走一次完整的鍵盤操作，驗證不同畫面尺寸。在 README 寫下啟動方式和測試步驟。',
   ],
-  submission: '交付可開啟的專題檔案或網址、README，以及手機與桌面的畫面截圖。依以下項目自評，80 分為本專題的完成標準。',
+  submission: '交付可開啟的專題檔案或網址、README，以及手機與桌面的畫面截圖。',
   prerequisites: ['html-02', 'css-02', 'javascript-02'],
   demo: 'project-portfolio',
   starter: 'project-portfolio',
   rubric: [
-    { label: '功能正確', points: 40, evidence: '輸入、清除、空結果及筆數皆正確，重複操作沒有重複卡片。' },
-    { label: '可及性與響應式', points: 25, evidence: '使用有標籤的搜尋欄位，確認鍵盤順序及 360、768、1280 px 的版面。' },
-    { label: '程式與測試品質', points: 25, evidence: '資料、篩選與畫面更新分工清楚，附一筆空結果與一筆大小寫測試。' },
-    { label: '交付說明', points: 10, evidence: '附啟動方式、測試步驟及小螢幕與桌面截圖。' },
+    { label: '功能正確', checks: [
+      { id: 'search-and-clear', label: '搜尋、清除與空結果都能正常操作。', points: 25, required: true },
+      { id: 'result-count', label: '筆數與清單一致，重複操作沒有重複卡片。', points: 15 },
+    ] },
+    { label: '可及性與響應式', checks: [
+      { id: 'keyboard', label: '搜尋欄位有標籤，可用鍵盤走完搜尋與清除。', points: 15, required: true },
+      { id: 'responsive', label: '360、768、1280 px 均可使用，長標題能換行。', points: 10 },
+    ] },
+    { label: '程式與測試品質', checks: [
+      { id: 'separation', label: '資料、篩選函式與畫面更新分工清楚。', points: 15 },
+      { id: 'tests', label: '附一筆空結果測試與一筆大小寫測試。', points: 10 },
+    ] },
+    { label: '交付說明', checks: [
+      { id: 'readme', label: 'README 寫明啟動方式及測試步驟。', points: 6 },
+      { id: 'screenshots', label: '附小螢幕與桌面的畫面截圖。', points: 4 },
+    ] },
   ],
 }
 

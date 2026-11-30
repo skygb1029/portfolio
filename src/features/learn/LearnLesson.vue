@@ -164,7 +164,8 @@ async function copyExample(event: MouseEvent) {
           <RouterLink v-if="neighbors?.previous" :to="courseLink(neighbors.previous)">← 上一堂 · {{ neighbors.previous.title }}</RouterLink>
           <RouterLink v-else-if="roadmapContext" :to="{ path: '/learn/roadmap', query: { framework: roadmapContext.framework } }">← 回學習路線</RouterLink>
           <RouterLink v-else :to="{ path: '/learn', query: { level: lesson.level }, hash: '#learn-directory' }">← 同程度課程</RouterLink>
-          <RouterLink v-if="project && (!neighbors?.next || roadmapContext?.completesLevel)" :to="projectPath(project)">前往實作專題 →</RouterLink>
+          <RouterLink v-if="project && (!neighbors?.next || roadmapContext?.completesLevel)"
+            :to="{ path: projectPath(project), query: { framework: roadmapContext?.framework } }">前往實作專題 →</RouterLink>
           <RouterLink v-if="neighbors?.next" :to="courseLink(neighbors.next)">下一堂 · {{ neighbors.next.title }} →</RouterLink>
         </nav>
       </article>

@@ -7,6 +7,7 @@ import {
 import { renderLessonMarkdown } from '../src/features/learn/markdown'
 import { findLessonInterview, lessonInterviewIds } from '../src/features/learn/lessonInterview'
 import { resolveRoadmap, roadmapProjects, roadmapQuestions, roadmapReferences, roadmapUrl } from '../src/features/learn/roadmap'
+import { projectChecks, projectPassingScore, sumCheckPoints } from '../src/features/learn/projectAssessment'
 
 function verifyPrerequisites(id: string, lineage: readonly string[] = []) {
   const lesson = findLesson(id)
@@ -110,10 +111,17 @@ export async function learnPageBodies(escape: (text: string) => string, generate
 
   for (const project of learnProjects) {
     for (const prerequisite of project.prerequisites) verifyPrerequisites(prerequisite)
+    const checks = projectChecks(project)
+    if (sumCheckPoints(checks) !== 100 || new Set(checks.map(check => check.id)).size !== checks.length
+      || !checks.some(check => check.required) || checks.some(check => !Number.isInteger(check.points) || check.points <= 0)) {
+      throw new Error('Invalid project assessment for ' + project.slug)
+    }
     pages.set(projectPath(project), wrap(back + heading(project.title, project.description)
       + '<h2>製作步驟</h2><ol>' + project.steps.map(step => '<li>' + escape(step) + '</li>').join('') + '</ol>'
       + '<h2>交付與自評</h2><p>' + escape(project.submission) + '</p>'
-      + list(project.rubric.map(({ label, points, evidence }) => escape(label + '（' + points + ' 分）' + evidence)))
+      + '<p>累計達 ' + projectPassingScore + ' 分且完成所有必做項目，即通過自評。開啟 JavaScript 可勾選並保存進度。</p>'
+      + project.rubric.map(group => '<h3>' + escape(group.label) + '</h3>' + list(group.checks.map(check =>
+        escape(check.label + ' ' + check.points + ' 分' + (check.required ? ' · 必做' : ''))))).join('')
       + '<p><a href="' + escape(starterPath(project.starter, project.starterFormat)) + '" download>下載專題起始檔</a> · '
       + link(demoPath(project.demo), '開啟範例') + '</p>'))
   }

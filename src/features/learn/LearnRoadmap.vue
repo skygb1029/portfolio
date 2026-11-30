@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { learnLevels, learnProjects, learnTopics, lessonPath, projectPath } from './catalog'
+import { learnLevels, learnProjects, learnTopics, lessonPath, projectPath, type LearnProject } from './catalog'
 import { getRoadmapQuestionLesson, resolveRoadmap, roadmapProjects, roadmapQuestions, roadmapReferences, type FrameworkPath } from './roadmap'
 import { useLearnProgress } from './progress'
+import { assessProject } from './projectAssessment'
+import { useProjectProgress } from './projectProgress'
 
 const route = useRoute()
 const router = useRouter()
 const { progress, storageUnavailable } = useLearnProgress()
+const { projectProgress } = useProjectProgress()
 const framework = computed<FrameworkPath>({
   get: () => route.query.framework === 'react' ? 'react' : 'vue',
   set: next => { void router.replace({ query: { ...route.query, framework: next }, hash: route.hash }) },
@@ -24,6 +27,16 @@ const nextLesson = computed(() => routeLessons.value.find(lesson => !completed(l
 const projects = roadmapProjects.flatMap(item => {
   const project = learnProjects.find(candidate => candidate.level === item.level)
   return project ? [{ ...item, project }] : []
+})
+const projectLink = (project: LearnProject) => ({ path: projectPath(project), query: { framework: framework.value } })
+const projectCards = computed(() => projects.map(item => ({
+  ...item, assessment: assessProject(item.project, projectProgress.value[item.project.slug]),
+})))
+const passedProjects = computed(() => projectCards.value.filter(item => item.assessment.passed).length)
+const nextProject = computed(() => {
+  const nextLevel = nextLesson.value?.level
+  const boundary = nextLevel ? projects.findIndex(item => item.level === nextLevel) : projects.length
+  return projectCards.value.slice(0, Math.max(0, boundary)).find(item => !item.assessment.passed)?.project
 })
 const questions = roadmapQuestions.map(entry => ({ ...entry, lesson: getRoadmapQuestionLesson(entry) }))
 const status = (id: string) => completed(id) ? '已完成' : progress.value.entries[id] ? '學習中' : '未開始'
@@ -42,6 +55,7 @@ const status = (id: string) => completed(id) ? '已完成' : progress.value.entr
         <h2 id="roadmap-progress">我的學習進度</h2>
         <label for="roadmap-total">完成 {{ finished }}／{{ routeLessons.length }} 堂</label>
         <progress id="roadmap-total" :value="finished" :max="routeLessons.length"></progress>
+        <p>實戰專題自評通過 {{ passedProjects }}／{{ projects.length }} 個</p>
         <p>{{ storageUnavailable ? '這個瀏覽器目前無法保存進度。' : '進度保存在這個瀏覽器。修完每堂課的練習清單與觀念檢核後，可以標記完成。' }}</p>
       </div>
       <fieldset>
@@ -50,10 +64,15 @@ const status = (id: string) => completed(id) ? '已完成' : progress.value.entr
         <label><input v-model="framework" type="radio" name="roadmap-framework" value="react"> React</label>
       </fieldset>
       <div class="roadmap-next" aria-live="polite">
-        <p v-if="nextLesson">建議下一堂 <strong>{{ nextLesson.title }}</strong></p>
-        <p v-else>這條路線的課程已完成。可以用專題檢核實作成果。</p>
-        <RouterLink v-if="nextLesson" :to="{ path: lessonPath(nextLesson), query: { framework } }" class="learn-button">開啟建議課程</RouterLink>
-        <a v-else class="learn-button" href="#roadmap-projects">查看實戰專題</a>
+        <template v-if="nextProject">
+          <p>建議實作 <strong>{{ nextProject.title }}</strong></p>
+          <RouterLink :to="projectLink(nextProject)" class="learn-button">開啟建議專題</RouterLink>
+        </template>
+        <template v-else-if="nextLesson">
+          <p>建議下一堂 <strong>{{ nextLesson.title }}</strong></p>
+          <RouterLink :to="{ path: lessonPath(nextLesson), query: { framework } }" class="learn-button">開啟建議課程</RouterLink>
+        </template>
+        <p v-else>這條路線的課程與專題自評已完成。</p>
       </div>
     </section>
 
@@ -97,18 +116,21 @@ const status = (id: string) => completed(id) ? '已完成' : progress.value.entr
           </li>
         </ol>
       </details>
-      <RouterLink v-if="stage.project" :to="projectPath(stage.project)" class="roadmap-project-link">查看結課專題 · {{ stage.project.title }} →</RouterLink>
+      <RouterLink v-if="stage.project" :to="projectLink(stage.project)" class="roadmap-project-link">查看結課專題 · {{ stage.project.title }} →</RouterLink>
     </section>
 
     <section id="roadmap-projects" class="learn-directory" aria-labelledby="roadmap-project-title">
       <h2 id="roadmap-project-title">實戰專題</h2>
       <p class="learn-path-intro">先試著完成任務，再用專題頁的起始檔、評分表和示範逐項核對。中階和高階提供的參考專案使用 Vue，選 React 也可以按同一規格完成。</p>
       <div class="learn-path-grid">
-        <article v-for="item in projects" :key="item.level" class="learn-path-card">
+        <article v-for="item in projectCards" :key="item.level" class="learn-path-card">
           <h3>{{ learnLevels[item.level] }} · {{ item.title }}</h3>
           <p>{{ item.steps }}</p>
           <p class="learn-path-next">{{ item.evidence }}</p>
-          <RouterLink :to="projectPath(item.project)" class="learn-button">查看專題與驗收</RouterLink>
+          <p :class="{ 'learn-done': item.assessment.passed }">
+            {{ item.assessment.label }} · {{ item.assessment.score }}／{{ item.assessment.total }} 分
+          </p>
+          <RouterLink :to="projectLink(item.project)" class="learn-button">查看專題與驗收</RouterLink>
         </article>
       </div>
     </section>

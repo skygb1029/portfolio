@@ -18,11 +18,23 @@ export const advancedProject: LearnProject = {
     '先在起始檔重現基準，再把重複彙總合併成單次掃描，只建立目前頁需要的列。維持排序、空結果和 KPI 具備相同資料契約。',
     '挑戰題可試著加上排序快取或 Worker。用相同案例重跑測試，記錄哪一段工作時間或主執行緒占用改善。',
   ],
-  submission: '交付可部署的看板、固定條件的前後量測記錄、回歸測試輸出、鍵盤走查及決策說明。時間在不同環境可能變動，請記錄瀏覽器、CPU 節流和量測欄位。自評以 80 分為完成標準。',
+  submission: '交付可部署的看板、固定條件的前後量測記錄、回歸測試輸出、鍵盤走查及決策說明。時間在不同環境可能變動，請記錄瀏覽器、CPU 節流和量測欄位。',
   rubric: [
-    { label: '資料與功能一致', points: 40, evidence: '兩版的營收、訂單數、轉換率、排序、分頁和空結果一致。' },
-    { label: '可及性與響應式', points: 25, evidence: '鍵盤可操作篩選和分頁，表格保留表頭與說明，手機可以在表格內捲動。' },
-    { label: '效能與回歸測試', points: 25, evidence: '交付固定資料與環境的 7 組配對、中位數及 DOM 列數。測試鎖定資料契約與互動行為。' },
-    { label: '交付說明', points: 10, evidence: 'README 包含指令、度量邊界、決策與可能的取捨。' },
+    { label: '資料與功能一致', checks: [
+      { id: 'metrics', label: '同一份資料在兩版的營收、訂單數與轉換率一致。', points: 20, required: true },
+      { id: 'table-behavior', label: '排序、分頁和空結果在兩版的行為一致。', points: 20, required: true },
+    ] },
+    { label: '可及性與響應式', checks: [
+      { id: 'keyboard', label: '可用鍵盤操作篩選與分頁，並看得見焦點。', points: 15, required: true },
+      { id: 'table-access', label: '保留表頭與說明，手機可在表格範圍內捲動。', points: 10 },
+    ] },
+    { label: '效能與回歸測試', checks: [
+      { id: 'benchmark', label: '附同資料與環境的 7 組前後配對、中位數及 DOM 列數。', points: 15 },
+      { id: 'regression', label: '回歸測試涵蓋資料契約與主要互動。', points: 10 },
+    ] },
+    { label: '交付說明', checks: [
+      { id: 'commands', label: 'README 說明啟動、測試和量測指令。', points: 5 },
+      { id: 'decisions', label: '說明量測邊界、決策與取捨。', points: 5 },
+    ] },
   ],
 }
