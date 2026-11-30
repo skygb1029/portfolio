@@ -86,6 +86,8 @@ git push
 ## 前端教學學習統計
 
 - 正式環境使用 `SUPABASE_URL` 和 `SUPABASE_SECRET_KEY`，也相容既有的 `SUPABASE_SERVICE_ROLE_KEY`。先執行 [資料庫結構](supabase/schema.sql)，資料表只供伺服器角色讀寫。學習事件使用 `analytics_events` 的 `learning:v1:` 前綴。金鑰只存於伺服器。
+- Vercel 的 Supabase 整合只連接 `portfolio` 的 Production 環境。新增或更新整合環境變數後，透過 `main` 觸發新部署，讓正式函式載入設定。
+- 若使用 Vercel 的 Storage → Query 執行遷移，請把 SQL 中的 `begin;` 與 `commit;` 交易包裝改為單一 `do $$ begin … end; $$;` 區塊。執行後核對三張表都已啟用資料列層級安全性，並將查詢編輯器切回唯讀。
 - `/admin/learning-analytics` 的讀取權限由 Portfolio GA4 資源的唯讀授權驗證。也可設定僅供伺服器讀取的 `LEARNING_ANALYTICS_ADMIN_SECRET` 提供管理者登入；不要加上 `VITE_` 前綴。
 - 報表以近 7、28 或 90 天的課程開啟次數為分母，統計同次閱覽中的測驗答對率。範例啟動失敗率以實際載入頁內範例的閱覽次數為分母；同一閱覽重試仍只計一次失敗。報表發佈後開始累積資料。
 
