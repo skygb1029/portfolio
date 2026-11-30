@@ -3,17 +3,31 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import LearnDemo from './LearnDemo.vue'
 import LearnMissing from './LearnMissing.vue'
-import { findLesson, learnLevels, learnProjects, learnTopics, lessonBodyFile, lessonNeighbors, lessonPath, lessons, projectPath, starterPath } from './catalog'
+import { findLesson, learnLevels, learnProjects, learnTopics, lessonBodyFile, lessonNeighbors, lessonPath, lessons, projectPath, starterPath, type Lesson } from './catalog'
 import { renderLessonMarkdown } from './markdown'
 import { useLearnProgress } from './progress'
+import { findLessonInterview } from './lessonInterview'
+import { resolveRoadmap } from './roadmap'
 import { startLearningVisit } from './learningVisit'
 
 const route = useRoute()
 const files = import.meta.glob<string>('./content/*.md', { query: '?raw', import: 'default', eager: true })
 const lesson = computed(() => lessons.find(item => item.topic === route.params.topic && item.slug === route.params.lesson))
+const interview = computed(() => lesson.value && findLessonInterview(lesson.value.id))
 const body = computed(() => lesson.value && renderLessonMarkdown(files['./content/' + lessonBodyFile(lesson.value)] || '', true))
 const prerequisites = computed(() => (lesson.value?.prerequisites || []).map(findLesson).filter(item => item !== undefined))
-const neighbors = computed(() => lesson.value && lessonNeighbors(lesson.value))
+const roadmapContext = computed(() => {
+  const framework = route.query.framework
+  if (framework !== 'vue' && framework !== 'react') return
+  const sequence = resolveRoadmap(framework).flatMap(stage => stage.lessons)
+  const index = sequence.findIndex(item => item.id === lesson.value?.id)
+  if (index < 0) return
+  const previous = sequence[index - 1]
+  const next = sequence[index + 1]
+  return { framework, previous, next, completesLevel: next?.level !== lesson.value?.level }
+})
+const neighbors = computed(() => roadmapContext.value ?? (lesson.value && lessonNeighbors(lesson.value)))
+const courseLink = (item: Lesson) => ({ path: lessonPath(item), query: { framework: roadmapContext.value?.framework } })
 const project = computed(() => learnProjects.find(item => item.level === lesson.value?.level))
 const starterFile = computed(() => lesson.value && starterPath(lesson.value.starter, lesson.value.starterFormat))
 const { progress, storageUnavailable, visit, complete } = useLearnProgress()
@@ -82,6 +96,7 @@ async function copyExample(event: MouseEvent) {
           <a v-for="heading in body?.headings" :key="heading.id" :href="'#' + heading.id">{{ heading.title }}</a>
           <a href="#lesson-exercise">動手練習</a>
           <a href="#lesson-quiz">觀念檢核</a>
+          <a v-if="interview" href="#lesson-interview">課後面試練習</a>
         </nav>
         <section v-if="prerequisites.length" aria-labelledby="lesson-prereqs">
           <h2 id="lesson-prereqs">先備課程</h2>
@@ -133,12 +148,24 @@ async function copyExample(event: MouseEvent) {
           </div>
           <button type="button" class="learn-button" :disabled="!canComplete || completed" @click="finishLesson">{{ completed ? '已完成' : '標記為已完成' }}</button>
         </section>
+        <section v-if="interview" id="lesson-interview" class="learn-panel lesson-interview" aria-labelledby="lesson-interview-title">
+          <h2 id="lesson-interview-title">課後面試練習</h2>
+          <p class="lesson-interview-prompt">{{ interview[0] }}</p>
+          <details class="learn-details">
+            <summary>查看參考答法</summary>
+            <p>{{ interview[1] }}</p>
+          </details>
+          <RouterLink
+            :to="{ path: '/interview-practice', query: lesson.practiceTopic ? { topic: lesson.practiceTopic, level: lesson.level } : {} }"
+            class="roadmap-project-link"
+          >前往完整面試題庫與 MP3 →</RouterLink>
+        </section>
         <nav class="learn-next" aria-label="課程導航">
-          <RouterLink v-if="neighbors?.previous" :to="lessonPath(neighbors.previous)">← 上一堂 · {{ neighbors.previous.title }}</RouterLink>
+          <RouterLink v-if="neighbors?.previous" :to="courseLink(neighbors.previous)">← 上一堂 · {{ neighbors.previous.title }}</RouterLink>
+          <RouterLink v-else-if="roadmapContext" :to="{ path: '/learn/roadmap', query: { framework: roadmapContext.framework } }">← 回學習路線</RouterLink>
           <RouterLink v-else :to="{ path: '/learn', query: { level: lesson.level }, hash: '#learn-directory' }">← 同程度課程</RouterLink>
-          <RouterLink v-if="lesson.practiceTopic" :to="{ path: '/interview-practice', query: { topic: lesson.practiceTopic, level: lesson.level } }">練習相關面試題 ↗</RouterLink>
-          <RouterLink v-if="neighbors?.next" :to="lessonPath(neighbors.next)">下一堂 · {{ neighbors.next.title }} →</RouterLink>
-          <RouterLink v-else-if="project" :to="projectPath(project)">前往實作專題 →</RouterLink>
+          <RouterLink v-if="project && (!neighbors?.next || roadmapContext?.completesLevel)" :to="projectPath(project)">前往實作專題 →</RouterLink>
+          <RouterLink v-if="neighbors?.next" :to="courseLink(neighbors.next)">下一堂 · {{ neighbors.next.title }} →</RouterLink>
         </nav>
       </article>
     </div>

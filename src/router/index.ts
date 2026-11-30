@@ -25,6 +25,7 @@ const router = createRouter({
       meta: { title: '前端教學｜JR JIM', learnRoute: true },
       children: [
         { path: '', component: () => import('@/features/learn/LearnCatalog.vue') },
+        { path: 'roadmap', component: () => import('@/features/learn/LearnRoadmap.vue') },
         { path: 'projects/:slug', component: () => import('@/features/learn/LearnProject.vue') },
         { path: ':topic', component: () => import('@/features/learn/LearnCatalog.vue') },
         { path: ':topic/:lesson', component: () => import('@/features/learn/LearnLesson.vue') },

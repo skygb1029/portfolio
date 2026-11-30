@@ -237,6 +237,7 @@ export function lessonNeighbors(lesson: Lesson) {
 
 export const learnPages = [
   { path: '/learn', title: '前端教學', description: '學習 HTML、CSS、JavaScript、Sass、TypeScript、Vue 與 React。從基礎課程、互動範例到作品專題。' },
+  { path: '/learn/roadmap', title: '前端學習路線', description: '從 HTML、CSS、JavaScript 到 TypeScript、Sass 與框架。查看階段進度、實戰專題、驗收條件和學習常見問題。' },
   ...learnTopicKeys.map(topic => ({
     path: `/learn/${topic}`, title: `${learnTopics[topic].label} 教學`, description: learnTopics[topic].description,
   })),

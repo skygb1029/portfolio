@@ -65,6 +65,7 @@ function updateQuery(nextLevel = level.value) {
         <p>從網頁結構、版面到互動，練習七個前端主題，做出第一個響應式作品。</p>
         <div class="learn-actions">
           <RouterLink :to="lessonPath(nextLesson)" class="learn-primary">{{ lastLesson ? '繼續上次的課程' : '從第一堂開始' }}</RouterLink>
+          <RouterLink to="/learn/roadmap" class="learn-secondary">看完整學習路線</RouterLink>
           <a href="#learn-paths" class="learn-secondary">選擇學習程度</a>
           <a href="#learn-projects" class="learn-secondary">查看實作專題</a>
         </div>
@@ -149,6 +150,11 @@ function updateQuery(nextLevel = level.value) {
         <div><h3>{{ learnLevels[project.level] }} · {{ project.title }}</h3><p>{{ project.description }}</p></div>
         <RouterLink class="learn-secondary" :to="projectPath(project)">查看{{ learnLevels[project.level] }}專題</RouterLink>
       </article>
+    </section>
+    <section v-if="!topic" class="learn-directory" aria-labelledby="learn-after-class">
+      <h2 id="learn-after-class">課後面試練習</h2>
+      <p class="learn-path-intro">每堂課的檢核後有一題配合教材的面試題。修完主題後，也可以用完整題庫與 MP3 複習。</p>
+      <RouterLink to="/interview-practice" class="learn-secondary">開啟完整面試題庫</RouterLink>
     </section>
   </div>
 </template>
