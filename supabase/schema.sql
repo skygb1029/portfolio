@@ -1,5 +1,7 @@
 -- Jr Jim Product Hub — Supabase schema
 
+begin;
+
 create table if not exists waitlist (
   id uuid primary key default gen_random_uuid(),
   name text not null,
@@ -33,3 +35,13 @@ create table if not exists analytics_events (
 
 create index if not exists analytics_event_idx on analytics_events (event);
 create index if not exists analytics_created_at_idx on analytics_events (created_at desc);
+
+-- These tables are used by server functions. No browser role can query the rows.
+alter table public.analytics_events enable row level security;
+alter table public.waitlist enable row level security;
+alter table public.feedback enable row level security;
+
+revoke all on public.analytics_events, public.waitlist, public.feedback from public, anon, authenticated;
+grant select, insert on public.analytics_events, public.waitlist, public.feedback to service_role;
+
+commit;
