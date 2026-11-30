@@ -219,6 +219,22 @@ export const starterPath = (key: string, format = 'html') => `/learn-assets/star
 export const demoPath = (key: string) => `/learn-assets/demos/${key}.html`
 export const findLesson = (id: string) => lessons.find(lesson => lesson.id === id)
 
+export const learnLevelGuides = [
+  { level: 'beginner', readiness: '我正在學習用 HTML、CSS 和 JavaScript 做出第一個網頁。', outcome: '做出手機可用、能用鍵盤操作的互動作品頁。' },
+  { level: 'intermediate', readiness: '我能自己完成響應式卡片與表單，並用鍵盤操作它們。', outcome: '做出可篩選的商品型錄，處理載入、請求失敗和重試。' },
+  { level: 'advanced', readiness: '我能重現效能問題、量測基準，並撰寫回歸測試。', outcome: '重構分析看板，用量測與測試驗證改善。' },
+] as const satisfies ReadonlyArray<{ level: LearnLevel; readiness: string; outcome: string }>
+
+export function lessonsAtLevel(level: LearnLevel) {
+  return lessons.filter(lesson => lesson.level === level)
+}
+
+export function lessonNeighbors(lesson: Lesson) {
+  const path = lessonsAtLevel(lesson.level)
+  const index = path.indexOf(lesson)
+  return { previous: path[index - 1], next: path[index + 1] }
+}
+
 export const learnPages = [
   { path: '/learn', title: '前端教學', description: '學習 HTML、CSS、JavaScript、Sass、TypeScript、Vue 與 React。從基礎課程、互動範例到作品專題。' },
   ...learnTopicKeys.map(topic => ({

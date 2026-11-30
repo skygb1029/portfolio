@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { findLesson, learnLevels, learnProjects, learnTopicKeys, learnTopics, lessonPath, lessons, projectPath } from './catalog'
+import { findLesson, learnLevelGuides, learnLevels, learnProjects, learnTopicKeys, learnTopics, lessonPath, lessons, lessonsAtLevel, projectPath } from './catalog'
 import type { LearnLevel, LearnTopic } from './catalog'
 import LearnMissing from './LearnMissing.vue'
 import { useLearnProgress } from './progress'
@@ -32,6 +32,24 @@ const completed = computed(() => lessons.filter(lesson => progress.value.entries
 const topicTitle = computed(() => topic.value ? learnTopics[topic.value].label : '')
 const nextLesson = computed(() => lastLesson.value || lessons[0]!)
 const filterQuery = computed(() => ({ level: level.value || undefined, q: searchQuery(route.query.q) || undefined }))
+const learningPaths = computed(() => learnLevelGuides.map(guide => {
+  const path = lessonsAtLevel(guide.level)
+  const remaining = path.filter(lesson => !progress.value.entries[lesson.id]?.completedAt)
+  const savedId = progress.value.lastLessonId
+  const resume = remaining.find(lesson => lesson.id === savedId)
+    ?? remaining.filter(lesson => progress.value.entries[lesson.id]).sort((first, second) =>
+      progress.value.entries[second.id]!.startedAt.localeCompare(progress.value.entries[first.id]!.startedAt))[0]
+  const project = learnProjects.find(item => item.level === guide.level)
+  const destination = resume ?? remaining[0]
+  return {
+    ...guide,
+    total: path.length,
+    completed: path.length - remaining.length,
+    to: destination ? lessonPath(destination) : project ? projectPath(project) : '/learn',
+    action: resume ? '繼續學習' : remaining.length === path.length ? '從這裡開始' : destination ? '接著學習' : '前往結課專題',
+    nextTitle: destination?.title ?? project?.title,
+  }
+}))
 
 function updateQuery(nextLevel = level.value) {
   void router.replace({ path: route.path, query: { level: nextLevel || undefined, q: searchQuery(search.value) || undefined }, hash: route.hash })
@@ -47,6 +65,7 @@ function updateQuery(nextLevel = level.value) {
         <p>從網頁結構、版面到互動，練習七個前端主題，做出第一個響應式作品。</p>
         <div class="learn-actions">
           <RouterLink :to="lessonPath(nextLesson)" class="learn-primary">{{ lastLesson ? '繼續上次的課程' : '從第一堂開始' }}</RouterLink>
+          <a href="#learn-paths" class="learn-secondary">選擇學習程度</a>
           <a href="#learn-projects" class="learn-secondary">查看實作專題</a>
         </div>
       </div>
@@ -65,6 +84,27 @@ function updateQuery(nextLevel = level.value) {
       <h1>{{ topicTitle }} 教學</h1>
       <p>{{ learnTopics[topic].description }}</p>
     </header>
+
+    <section v-if="!topic" id="learn-paths" class="learn-directory" aria-labelledby="learn-paths-title">
+      <h2 id="learn-paths-title">找到適合的學習起點</h2>
+      <p class="learn-path-intro">選擇最符合目前能力的描述，就能開始或接續該程度的課程。</p>
+      <div class="learn-path-grid">
+        <article v-for="path in learningPaths" :key="path.level" class="learn-path-card">
+          <div class="learn-card-meta">
+            <h3>{{ learnLevels[path.level] }}</h3>
+            <span>完成 {{ path.completed }}／{{ path.total }} 堂</span>
+          </div>
+          <p class="learn-path-readiness">{{ path.readiness }}</p>
+          <p>{{ path.outcome }}</p>
+          <p v-if="path.nextTitle" class="learn-path-next">{{ path.nextTitle }}</p>
+          <div class="learn-path-actions">
+            <RouterLink :to="path.to" class="learn-button" :aria-label="learnLevels[path.level] + '：' + path.action">{{ path.action }}</RouterLink>
+            <RouterLink :to="{ path: '/learn', query: { level: path.level }, hash: '#learn-directory' }"
+              :aria-label="'查看' + learnLevels[path.level] + '課程'">查看全部 {{ path.total }} 堂</RouterLink>
+          </div>
+        </article>
+      </div>
+    </section>
 
     <section class="learn-directory" aria-labelledby="learn-directory">
       <div class="learn-section-header"><h2 id="learn-directory">課程目錄</h2><span aria-live="polite">{{ filtered.length }} 堂課</span></div>

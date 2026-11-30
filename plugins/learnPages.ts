@@ -1,8 +1,8 @@
 import { access, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import {
-  demoPath, findLesson, learnLevels, learnProjects, learnTopicKeys, learnTopics, lessonBodyFile,
-  lessonPath, lessons, projectPath, starterPath,
+  demoPath, findLesson, learnLevelGuides, learnLevels, learnProjects, learnTopicKeys, learnTopics, lessonBodyFile,
+  lessonNeighbors, lessonPath, lessons, lessonsAtLevel, projectPath, starterPath,
 } from '../src/features/learn/catalog'
 import { renderLessonMarkdown } from '../src/features/learn/markdown'
 
@@ -35,9 +35,16 @@ export async function learnPageBodies(escape: (text: string) => string, generate
     }
   }
 
+  const levelGuides = learnLevelGuides.map(guide => {
+    const firstLesson = lessonsAtLevel(guide.level)[0]
+    if (!firstLesson) throw new Error('Learning guide has no lessons: ' + guide.level)
+    return '<strong>' + escape(learnLevels[guide.level]) + '</strong> · ' + escape(guide.readiness + ' ' + guide.outcome)
+      + ' ' + link(lessonPath(firstLesson), '從這裡開始')
+  })
   pages.set('/learn', wrap(heading('前端教學', '從網頁結構、版面到互動，練習七個前端主題，做出第一個響應式作品。')
+    + '<h2 id="learn-paths">找到適合的學習起點</h2>' + list(levelGuides)
     + '<h2>七個學習主題</h2>' + list(learnTopicKeys.map(topic => link('/learn/' + topic, learnTopics[topic].label)))
-    + '<h2>課程目錄</h2>' + catalog(lessons) + '<h2>實作專題</h2>'
+    + '<h2 id="learn-directory">課程目錄</h2>' + catalog(lessons) + '<h2 id="learn-projects">實作專題</h2>'
     + list(learnProjects.map(project => link(projectPath(project), learnLevels[project.level] + ' · ' + project.title)))))
   for (const topic of learnTopicKeys) {
     pages.set('/learn/' + topic, wrap(back + heading(learnTopics[topic].label + ' 教學', learnTopics[topic].description)
@@ -51,6 +58,12 @@ export async function learnPageBodies(escape: (text: string) => string, generate
     const source = await readFile(resolve('src/features/learn/content', lessonBodyFile(lesson)), 'utf8')
     const { html, headings } = renderLessonMarkdown(source)
     if (headings.length < 3 || !html.includes('<pre>')) throw new Error('Incomplete lesson content: ' + lesson.id)
+    const { previous, next } = lessonNeighbors(lesson)
+    const project = learnProjects.find(item => item.level === lesson.level)
+    const navigation = [
+      previous ? link(lessonPath(previous), '上一堂 · ' + previous.title) : link('/learn?level=' + lesson.level + '#learn-directory', '同程度課程'),
+      next ? link(lessonPath(next), '下一堂 · ' + next.title) : project ? link(projectPath(project), '前往實作專題') : '',
+    ].filter(Boolean)
     pages.set(lessonPath(lesson), wrap(back + heading(lesson.title, lesson.summary)
       + '<div class="learn-prose"><h2>學習目標</h2>' + list(lesson.goals.map(escape))
       + html + '<h2>動手練習</h2><p>' + escape(lesson.exercise.task) + '</p>'
@@ -58,7 +71,8 @@ export async function learnPageBodies(escape: (text: string) => string, generate
       + (lesson.starterFormat === 'zip' ? '下載練習專案 ZIP' : '下載起始檔') + '</a> · '
       + link(demoPath(lesson.demo), '開啟範例') + '</p>' + list(checks.map(escape))
       + '<h2>觀念檢核</h2><p>' + escape(quiz.question) + '</p>' + list(quiz.options.map(escape))
-      + '<p>開啟 JavaScript 即可檢查答案與保存進度。</p></div>'))
+      + '<p>開啟 JavaScript 即可檢查答案與保存進度。</p></div>'
+      + '<nav aria-label="課程導航">' + list(navigation) + '</nav>'))
   }
 
   for (const project of learnProjects) {

@@ -55,17 +55,20 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="preview" class="learn-preview" :aria-busy="state === 'loading'">
+  <div ref="preview" class="learn-preview">
     <div class="learn-preview-bar">
       <h2>操作範例</h2>
       <a :href="demoPath(demo)" target="_blank" rel="noopener noreferrer">在新分頁開啟 <span aria-hidden="true">↗</span></a>
     </div>
-    <iframe v-if="state !== 'failed'" ref="frame"
-      :src="state === 'idle' ? undefined : demoPath(demo)" :title="title + '的操作範例'"
-      :class="{ 'learn-preview-tall': tall, 'learn-preview-loading': state === 'loading' }"
-      :sandbox="forms ? 'allow-scripts allow-forms' : 'allow-scripts'" referrerpolicy="no-referrer"
-      @error="fail('load_error')"
-    ></iframe>
+    <div v-if="state !== 'failed'" class="learn-preview-stage">
+      <p v-if="state === 'loading'" class="learn-preview-status" role="status">正在載入操作範例…</p>
+      <iframe ref="frame"
+        :src="state === 'idle' ? undefined : demoPath(demo)" :title="title + '的操作範例'"
+        :class="{ 'learn-preview-tall': tall, 'learn-preview-loading': state === 'loading' }"
+        :sandbox="forms ? 'allow-scripts allow-forms' : 'allow-scripts'" referrerpolicy="no-referrer"
+        @error="fail('load_error')"
+      ></iframe>
+    </div>
     <div v-else class="learn-preview-placeholder" :class="{ 'learn-preview-tall': tall }">
       <p role="status">操作範例未能啟動。你可以重試，或在新分頁開啟。</p>
       <button class="learn-button" type="button" @click="start">重試操作範例</button>

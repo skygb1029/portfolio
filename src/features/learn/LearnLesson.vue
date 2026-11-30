@@ -3,7 +3,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import LearnDemo from './LearnDemo.vue'
 import LearnMissing from './LearnMissing.vue'
-import { findLesson, learnLevels, learnProjects, learnTopics, lessonBodyFile, lessonPath, lessons, projectPath, starterPath } from './catalog'
+import { findLesson, learnLevels, learnProjects, learnTopics, lessonBodyFile, lessonNeighbors, lessonPath, lessons, projectPath, starterPath } from './catalog'
 import { renderLessonMarkdown } from './markdown'
 import { useLearnProgress } from './progress'
 import { startLearningVisit } from './learningVisit'
@@ -13,11 +13,7 @@ const files = import.meta.glob<string>('./content/*.md', { query: '?raw', import
 const lesson = computed(() => lessons.find(item => item.topic === route.params.topic && item.slug === route.params.lesson))
 const body = computed(() => lesson.value && renderLessonMarkdown(files['./content/' + lessonBodyFile(lesson.value)] || '', true))
 const prerequisites = computed(() => (lesson.value?.prerequisites || []).map(findLesson).filter(item => item !== undefined))
-const nextLesson = computed(() => {
-  if (!lesson.value) return
-  const level = lesson.value.level
-  return lessons.slice(lessons.indexOf(lesson.value) + 1).find(item => item.level === level)
-})
+const neighbors = computed(() => lesson.value && lessonNeighbors(lesson.value))
 const project = computed(() => learnProjects.find(item => item.level === lesson.value?.level))
 const starterFile = computed(() => lesson.value && starterPath(lesson.value.starter, lesson.value.starterFormat))
 const { progress, storageUnavailable, visit, complete } = useLearnProgress()
@@ -137,9 +133,11 @@ async function copyExample(event: MouseEvent) {
           </div>
           <button type="button" class="learn-button" :disabled="!canComplete || completed" @click="finishLesson">{{ completed ? '已完成' : '標記為已完成' }}</button>
         </section>
-        <nav class="learn-next" aria-label="下一步">
+        <nav class="learn-next" aria-label="課程導航">
+          <RouterLink v-if="neighbors?.previous" :to="lessonPath(neighbors.previous)">← 上一堂 · {{ neighbors.previous.title }}</RouterLink>
+          <RouterLink v-else :to="{ path: '/learn', query: { level: lesson.level }, hash: '#learn-directory' }">← 同程度課程</RouterLink>
           <RouterLink v-if="lesson.practiceTopic" :to="{ path: '/interview-practice', query: { topic: lesson.practiceTopic, level: lesson.level } }">練習相關面試題 ↗</RouterLink>
-          <RouterLink v-if="nextLesson" :to="lessonPath(nextLesson)">下一堂 · {{ nextLesson.title }} →</RouterLink>
+          <RouterLink v-if="neighbors?.next" :to="lessonPath(neighbors.next)">下一堂 · {{ neighbors.next.title }} →</RouterLink>
           <RouterLink v-else-if="project" :to="projectPath(project)">前往實作專題 →</RouterLink>
         </nav>
       </article>
