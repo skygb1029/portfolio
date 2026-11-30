@@ -1,0 +1,14 @@
+@layer vendor, components, utilities;
+
+#report[data-mode="legacy"] .notice { color: #97314e; }
+[data-mode="legacy"] .notice { color: #233a7a; }
+
+@layer vendor {
+  #report[data-mode="layers"] .notice { color: #97314e; }
+}
+@layer components {
+  [data-mode="layers"] .notice { color: #233a7a; }
+}
+@layer utilities {
+  [data-mode="layers"] .notice.is-success { color: #226043; }
+}

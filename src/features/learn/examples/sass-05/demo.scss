@@ -1,0 +1,3 @@
+@use 'demo-public' as kit with ($accent: #246651);
+.old-panel { color: #246651; border: 2px solid #246651; padding: 18px; }
+.module-panel { @include kit.panel; }

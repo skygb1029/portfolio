@@ -1,0 +1,13 @@
+<main>
+  <h1>報表操作確認</h1>
+  <div class="controls"><button type="button" data-open>封存日報</button><button type="button" data-open>封存週報</button></div>
+  <label for="other">背景搜尋</label><input id="other" type="search">
+  <dialog aria-labelledby="dialog-title" aria-describedby="dialog-description">
+    <h2 id="dialog-title">確認封存</h2>
+    <p id="dialog-description">請確認此次操作。</p>
+    <form method="dialog" class="controls">
+      <button value="cancel" autofocus>取消</button><button value="confirm">確認封存</button>
+    </form>
+  </dialog>
+  <p id="result" role="status"></p>
+</main>

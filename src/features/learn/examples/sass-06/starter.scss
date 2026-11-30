@@ -1,0 +1,19 @@
+// TODO 合併相同宣告。用 node compare.mjs 查看結果。
+
+[data-version="after"] .panel {
+  padding: 16px;
+  border: 2px solid #94a6c4;
+  background: white;
+}
+[data-version="after"] .notice {
+  padding: 16px;
+  border: 2px solid #94a6c4;
+  background: white;
+  color: #8d374c;
+}
+[data-version="after"] .summary {
+  padding: 16px;
+  border: 2px solid #94a6c4;
+  background: white;
+  color: #225c49;
+}

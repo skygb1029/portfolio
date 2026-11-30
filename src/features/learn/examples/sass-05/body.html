@@ -1,0 +1,9 @@
+<main><h1>品牌主題遷移</h1>
+  <label for="migration">顯示實作</label>
+  <select id="migration"><option value="old-panel">舊實作</option><option value="module-panel">模組版</option></select>
+  <article id="panel" class="card old-panel"><h2>週報摘要</h2><p>預期兩版的強調色與內距一致。</p></article>
+</main>
+<script>
+  const selector = document.querySelector('#migration')
+  selector.addEventListener('change', () => { document.querySelector('#panel').className = 'card ' + selector.value })
+</script>

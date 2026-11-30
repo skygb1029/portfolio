@@ -1,0 +1,4 @@
+.media-slot { width: min(100%, 22rem); }
+/* TODO 為預留模式留下相同比例。 */
+.media-slot .content { aspect-ratio: 2 / 1; }
+.media-slot .content { display: grid; place-items: center; background: #dce7ff; border-radius: .4rem; }

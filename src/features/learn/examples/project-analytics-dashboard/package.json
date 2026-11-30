@@ -1,0 +1,26 @@
+{
+  "name": "jrjim-learn-vue-catalog",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.12.2",
+  "engines": {
+    "node": "^22.18.0 || >=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "test": "node --test model.test.mjs",
+    "test:browser": "playwright test dashboard.spec.js",
+    "benchmark": "playwright test benchmark.spec.js"
+  },
+  "dependencies": {
+    "vue": "3.5.35"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.0.7",
+    "vite": "8.0.16",
+    "@playwright/test": "1.65.1",
+    "typescript": "6.0.3",
+    "vue-tsc": "3.3.3"
+  }
+}

@@ -1,0 +1,11 @@
+<main id="preview" data-version="before"><h1>CSS 宣告合併</h1>
+  <label for="version">顯示版本</label>
+  <select id="version"><option value="before">重構前</option><option value="after">重構後</option></select>
+  <p>同編譯設定的原始 CSS 位元組 · 重構前 <strong>@@sass-before@@</strong> · 重構後 <strong>@@sass-after@@</strong></p>
+  <article class="card panel">基礎面板</article><article class="card notice">提醒</article><article class="card summary">摘要</article>
+</main>
+<script>
+  document.querySelector('#version').addEventListener('change', event => {
+    document.querySelector('#preview').dataset.version = event.currentTarget.value
+  })
+</script>

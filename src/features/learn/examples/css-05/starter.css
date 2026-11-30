@@ -1,0 +1,7 @@
+@layer vendor, components, utilities;
+
+#report[data-mode="legacy"] .notice { color: #97314e; }
+[data-mode="legacy"] .notice { color: #233a7a; }
+
+
+/* TODO 將第三方、元件及工具規則放入適當圖層。 */

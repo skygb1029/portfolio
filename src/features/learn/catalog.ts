@@ -1,6 +1,8 @@
 import { nextLessons } from './nextLessons'
 import { intermediateLessons } from './intermediateLessons'
 import { intermediateProject } from './intermediateProject'
+import { advancedLessons } from './advancedLessons'
+import { advancedProject } from './advancedProject'
 
 export const learnTopics = {
   html: { label: 'HTML', symbol: '</>', description: '從語意結構、連結與圖片開始，完成可使用的網頁表單。' },
@@ -164,6 +166,7 @@ export const lessons: readonly Lesson[] = [
   },
   ...nextLessons,
   ...intermediateLessons,
+  ...advancedLessons,
 ]
 
 export interface LearnProject {
@@ -206,7 +209,7 @@ const beginnerProject: LearnProject = {
   ],
 }
 
-export const learnProjects = [beginnerProject, intermediateProject] as const
+export const learnProjects = [beginnerProject, intermediateProject, advancedProject] as const
 
 export const learnTopicKeys = Object.keys(learnTopics) as LearnTopic[]
 export const lessonPath = (lesson: Lesson) => `/learn/${lesson.topic}/${lesson.slug}`

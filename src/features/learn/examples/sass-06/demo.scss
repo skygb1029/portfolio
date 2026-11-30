@@ -1,0 +1,9 @@
+[data-version="after"] {
+  .panel, .notice, .summary {
+    padding: 16px;
+    border: 2px solid #94a6c4;
+    background: white;
+  }
+  .notice { color: #8d374c; }
+  .summary { color: #225c49; }
+}

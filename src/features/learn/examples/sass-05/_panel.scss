@@ -1,0 +1,6 @@
+@use 'tokens';
+@mixin panel {
+  border: 2px solid tokens.$accent;
+  padding: tokens.$padding;
+  color: tokens.$accent;
+}

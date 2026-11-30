@@ -1,0 +1,1 @@
+dialog { width: min(92%, 22rem); border: 1px solid #8fa1c6; border-radius: .75rem; padding: 1rem; color: #182950; } dialog::backdrop { background: #182950a0; }

@@ -1,0 +1,123 @@
+{
+  "dataVersion": "academy-reports-v1",
+  "rows": 3600,
+  "pageSize": 25,
+  "warmupsPerVersion": 2,
+  "pairs": 7,
+  "surfaceWidth": 760,
+  "filters": {
+    "region": "",
+    "search": "",
+    "sort": "revenue"
+  },
+  "reportSignature": {
+    "metrics": {
+      "visits": 2184981,
+      "orders": 115170,
+      "revenue": 46571593
+    },
+    "ids": [
+      288,
+      1386,
+      3076,
+      2484,
+      575,
+      2265,
+      3582,
+      1673,
+      3363,
+      1454,
+      1081,
+      2771,
+      862,
+      2552,
+      643,
+      2179,
+      270,
+      1960,
+      51,
+      1741,
+      3277,
+      1368,
+      3058,
+      1149,
+      2839
+    ]
+  },
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "metric": "資料準備、建立列、DOM 寫入及強制布局的耗時（ms）",
+  "before": {
+    "medianMs": 90.40000009536743,
+    "domRows": 3600,
+    "samples": [
+      {
+        "durationMs": 93.20000004768372,
+        "domRows": 3600
+      },
+      {
+        "durationMs": 88.10000014305115,
+        "domRows": 3600
+      },
+      {
+        "durationMs": 92.60000014305115,
+        "domRows": 3600
+      },
+      {
+        "durationMs": 209,
+        "domRows": 3600
+      },
+      {
+        "durationMs": 86.20000004768372,
+        "domRows": 3600
+      },
+      {
+        "durationMs": 90.40000009536743,
+        "domRows": 3600
+      },
+      {
+        "durationMs": 82.09999990463257,
+        "domRows": 3600
+      }
+    ]
+  },
+  "after": {
+    "medianMs": 6.599999904632568,
+    "domRows": 25,
+    "samples": [
+      {
+        "durationMs": 6.599999904632568,
+        "domRows": 25
+      },
+      {
+        "durationMs": 5.3999998569488525,
+        "domRows": 25
+      },
+      {
+        "durationMs": 6.599999904632568,
+        "domRows": 25
+      },
+      {
+        "durationMs": 10.5,
+        "domRows": 25
+      },
+      {
+        "durationMs": 5.8999998569488525,
+        "domRows": 25
+      },
+      {
+        "durationMs": 7.199999809265137,
+        "domRows": 25
+      },
+      {
+        "durationMs": 7.199999809265137,
+        "domRows": 25
+      }
+    ]
+  },
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "cpuThrottlingRate": 4,
+  "date": "2026-11-30"
+}

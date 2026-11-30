@@ -10,10 +10,11 @@ import { demoPath, learnProjects, lessons, starterPath, type Lesson } from '../s
 
 const examplesDir = resolve('src/features/learn/examples')
 const demoPolicy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
-const catalogProject = learnProjects.find(project => project.starterFormat === 'zip')!
+const zipProjects = learnProjects.filter(project => project.starterFormat === 'zip')
+const projectsWithReference = new Set(zipProjects.map(project => project.demo))
 const units = [
   ...lessons.filter(lesson => lesson.starterFormat === 'zip'),
-  { ...catalogProject, id: catalogProject.demo, topic: 'vue' as const },
+  ...zipProjects.map(project => ({ ...project, id: project.demo, topic: 'vue' as const })),
 ]
 type AssetUnit = Pick<Lesson, 'id' | 'title' | 'topic' | 'demo' | 'starter' | 'starterFormat' | 'level'>
 
@@ -73,7 +74,7 @@ async function frameworkExample(lesson: AssetUnit, folder: string, styles: strin
   starterFiles[setup.component] = await readFile(join(folder, 'starter.' + extension))
   starterFiles['projects.js'] = await readFile(sharedProjects)
   const entry = starterFiles['mount.js'] ? strFromU8(starterFiles['mount.js']) : setup.entry('./' + setup.component)
-  if (lesson.id === catalogProject.demo) {
+  if (projectsWithReference.has(lesson.id)) {
     starterFiles['Reference.vue'] = await readFile(join(folder, 'demo.vue'))
     starterFiles[setup.entryFile] = strToU8("import Reference from './Reference.vue'\n"
       + entry.replace('createApp(Lesson)', "createApp(new URLSearchParams(location.search).has('reference') ? Reference : Lesson)"))
@@ -132,16 +133,29 @@ async function compilerExample(lesson: AssetUnit, folder: string, styles: string
     const output = compile(sourceFile, { style: 'expanded' }).css
     const manifest = JSON.parse(strFromU8(starterFiles['package.json']!))
     manifest.scripts.build += ' ' + unit + '.scss dist/' + unit + '.css'
+    let legacyCss = ''
+    let links = stylesheet + '\n<link rel="stylesheet" href="./dist/' + unit + '.css">'
+    if (starterFiles['legacy.scss']) {
+      legacyCss = compile(join(folder, 'legacy.scss'), { style: 'expanded' }).css
+      manifest.scripts.build += ' && sass --no-source-map --no-error-css legacy.scss dist/legacy.css'
+      links += '\n<link rel="stylesheet" href="./dist/legacy.css">'
+    }
     starterFiles['package.json'] = strToU8(JSON.stringify(manifest, null, 2) + '\n')
-    starterFiles['index.html'] = strToU8(renderDocument(lesson.title, stylesheet + '\n<link rel="stylesheet" href="./dist/' + unit + '.css">', body))
-    return renderDocument(lesson.title, inlineStyle(styles + '\n' + output), body + sourcePanels(source, output, 'CSS'))
+    starterFiles['index.html'] = strToU8(renderDocument(lesson.title, links, body.replace(/@@sass-(before|after)@@/g, '見 compare.mjs')))
+    const demoBody = body.replace('@@sass-before@@', String(Buffer.byteLength(legacyCss)))
+      .replace('@@sass-after@@', String(Buffer.byteLength(output)))
+    return renderDocument(lesson.title, inlineStyle(styles + '\n' + legacyCss + '\n' + output), demoBody + sourcePanels(source, output, 'CSS'))
   }
-  const output = ts.transpileModule(source, {
+  const advanced = lesson.level === 'advanced'
+  const output = advanced
+    ? (await build({ entryPoints: [sourceFile], bundle: true, write: false, target: 'es2020', format: 'iife' })).outputFiles[0]!.text
+    : ts.transpileModule(source, {
     compilerOptions: {
       target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleDetection: ts.ModuleDetectionKind.Legacy, strict: true,
     },
-  }).outputText
-  starterFiles['index.html'] = strToU8(renderDocument(lesson.title, stylesheet, body + '\n<script defer src="./dist/' + unit + '.js"></script>'))
+    }).outputText
+  const script = advanced ? '<script type="module" src="./' + unit + '.ts"></script>' : '<script defer src="./dist/' + unit + '.js"></script>'
+  starterFiles['index.html'] = strToU8(renderDocument(lesson.title, stylesheet, body + '\n' + script))
   return renderDocument(lesson.title, inlineStyle(styles), body + sourcePanels(source, output, 'JavaScript') + inlineScript(output))
 }
 
@@ -178,16 +192,22 @@ export async function createLearnAssets() {
     const framework = lesson.topic === 'vue' || lesson.topic === 'react'
     const compiler = lesson.topic === 'sass' || lesson.topic === 'typescript'
     let profile: string = compiler || framework ? lesson.topic : 'web'
-    if (lesson.id === catalogProject.demo) profile = 'vue-catalog'
-    else if (framework && lesson.level === 'intermediate') profile += '-intermediate'
+    if (projectsWithReference.has(lesson.id)) profile = 'vue-catalog'
+    else if (framework && lesson.level !== 'beginner') profile += '-intermediate'
+    else if (lesson.topic === 'typescript' && lesson.level === 'advanced') profile = 'typescript-advanced'
     const toolchain = join(examplesDir, 'toolchains', profile)
     const projectFiles = (await readdir(toolchain, { withFileTypes: true })).filter(file => file.isFile()).map(file => file.name)
     const starterFiles: Record<string, Uint8Array> = Object.fromEntries(
       await Promise.all(projectFiles.map(async name => [name, await readFile(join(toolchain, name))] as const)),
     )
-    for (const file of await readdir(folder, { withFileTypes: true })) {
+    const files = await readdir(folder, { withFileTypes: true })
+    for (const file of files) {
       if (!file.isFile() || /^(demo\.|starter\.|body\.html$|_demo-)/.test(file.name)) continue
       starterFiles[file.name] = await readFile(join(folder, file.name))
+    }
+    for (const file of files) {
+      const override = /^starter\.(.+\.[\w]+)$/.exec(file.name)?.[1]
+      if (file.isFile() && override) starterFiles[override] = await readFile(join(folder, file.name))
     }
     starterFiles['styles.css'] = strToU8(styles)
     const render = framework ? frameworkExample : compiler ? compilerExample : webExample

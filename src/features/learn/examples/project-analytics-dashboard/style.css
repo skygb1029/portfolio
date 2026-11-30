@@ -1,0 +1,23 @@
+body { background: #eef3f0; color: #163c37; }
+main { max-width: 52rem; }
+.dashboard-banner { padding: 1rem 1.15rem; border-radius: .7rem; background: #18423d; color: #f5fbf8; }
+.dashboard-banner h1 { margin: .3rem 0; font-size: clamp(1.3rem, 5vw, 1.95rem); }
+.dashboard-banner p { margin: .2rem 0; }
+.compare-panel { padding: .85rem; border: 1px solid #abc9c0; background: #f9fffc; border-radius: .65rem; margin: .85rem 0; }
+.benchmark-results, .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.7rem), 1fr)); gap: .45rem; margin: .55rem 0; }
+.benchmark-results > div, .tiles > div { background: white; padding: .55rem; border: 1px solid #aec5bc; border-radius: .5rem; }
+dt { color: #305c51; font-size: .84rem; }
+dd { margin: .22rem 0 0; font-weight: 720; overflow-wrap: anywhere; }
+.compare-panel textarea { display: block; width: 100%; min-height: 9rem; margin-top: .3rem; font-size: .84rem; }
+.dashboard-filters { display: flex; align-items: end; gap: .45rem; flex-wrap: wrap; }
+.dashboard-filters label { display: grid; min-width: 0; }
+.dashboard-filters input { max-width: min(74vw, 13rem); }
+button { background: #215448; }
+button.secondary { background: #f3f9f3; color: #1b4a3c; }
+button:disabled { opacity: .6; cursor: default; }
+.scroll-table { overflow: auto; max-height: 14rem; border: 1px solid #95b4aa; border-radius: .35rem; background: white; }
+table { min-width: 32rem; width: 100%; border-collapse: collapse; }
+caption { padding: .35rem .55rem; text-align: left; font-weight: 650; }
+th, td { text-align: left; padding: .27rem .55rem; border-bottom: 1px solid #c4d8d0; }
+thead { background: #e1f0e8; }
+.benchmark-surface { position: fixed; left: -12000px; top: 0; visibility: hidden; pointer-events: none; }
