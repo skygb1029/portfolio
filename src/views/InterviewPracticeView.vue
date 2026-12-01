@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import SsrOralDrill from '@/components/SsrOralDrill.vue'
 import { difficultyLabels, practiceCounts, practiceTopics, type PracticeDifficulty } from '@/data/interviewPractice'
+import { ssrOralLink, ssrOralTitle, ssrOralTopic } from '@/data/ssrInterview'
 
 const route = useRoute()
 const router = useRouter()
@@ -63,6 +65,12 @@ const shownTopics = computed(() => {
 })
 const visibleCount = computed(() => shownTopics.value.reduce((sum, topic) => sum + topic.questions.length, 0))
 
+function activateOralDrill() {
+  activeTopic.value = ssrOralTopic
+  activeDifficulty.value = 'all'
+  search.value = ''
+}
+
 function resetFilters() {
   activeTopic.value = 'all'
   activeDifficulty.value = 'all'
@@ -110,6 +118,7 @@ onBeforeUnmount(stopAudio)
         <RouterLink class="back-link" to="/learn/roadmap">前端學習路線</RouterLink>
         <h1>前端面試練習</h1>
         <p>依主題和難度挑題，先自己作答，再看面試短答、教學和小練習。也可以下載 MP3 到手機複習。</p>
+        <RouterLink :to="ssrOralLink" class="oral-entry" @click="activateOralDrill">開始 {{ ssrOralTitle }} →</RouterLink>
         <ul class="practice-totals" aria-label="題庫規模">
           <li><strong>{{ practiceCounts.technical }}</strong> 技術題</li>
           <li><strong>{{ practiceCounts.conversation }}</strong> 面談題</li>
@@ -120,6 +129,7 @@ onBeforeUnmount(stopAudio)
     </header>
 
     <div class="practice-frame practice-content">
+      <SsrOralDrill v-if="activeTopic === ssrOralTopic && !writtenOnly" @review="activateOralDrill" />
       <div class="practice-tools">
         <label for="practice-search">搜尋題目<span class="sr-only">或主題</span></label>
         <input id="practice-search" v-model="search" type="search" placeholder="例如 Hydration、Pinia、Q12">
@@ -255,6 +265,8 @@ onBeforeUnmount(stopAudio)
 .back-link { color: #d4ccff; font-size: .94rem; }
 h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: -.035em; margin-top: 1.5rem; line-height: 1.15; }
 .practice-hero p { color: #e0daec; margin-top: .95rem; max-width: 36rem; line-height: 1.8; }
+.oral-entry { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; padding: .45rem .85rem; border: 1px solid #938ac9; border-radius: .55rem; color: #f4f0ff; font-weight: 650; }
+.oral-entry:hover { background: #302743; }
 .practice-totals { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; padding: 0; margin: 1.4rem 0 0; list-style: none; color: #e1daec; }
 .practice-totals strong { font-size: 1.2rem; color: #f8f7ff; }
 .practice-content { padding-block: 1.8rem 4rem; }
@@ -280,6 +292,7 @@ h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: -.
 .practice-topic { background: var(--practice-card); border: 1px solid var(--practice-border); border-radius: 1rem; padding: clamp(.85rem, 3vw, 1.7rem); margin-block: 1rem; min-width: 0; }
 .topic-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1rem; }
 .topic-heading h2 { font-size: clamp(1.2rem, 4vw, 1.65rem); font-weight: 750; }
+.topic-heading h2 { scroll-margin-top: 6rem; }
 .topic-heading span { color: var(--practice-muted); font-size: .86rem; }
 .topic-audio { display: flex; flex-wrap: wrap; gap: .45rem .85rem; align-items: center; margin-block: .8rem; }
 .topic-audio audio { width: min(100%, 21rem); }
@@ -307,7 +320,7 @@ h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: -.
 .answer p { line-height: 1.8; }
 .answer pre { max-width: 100%; overflow: auto; background: #171625; color: #f8f5ff; border-radius: .5rem; margin-top: .75rem; padding: .8rem; font-size: .87rem; }
 .practice :is(a, button, input, select, summary, pre):focus-visible { outline: 2px solid var(--practice-accent); outline-offset: 3px; }
-.practice-hero .back-link:focus-visible { outline-color: #cec8ff; }
+.practice-hero :is(.back-link, .oral-entry):focus-visible { outline-color: #cec8ff; }
 @media (max-width: 620px) {
   .practice-filters { display: none; }
   .practice-topic-select { display: grid; gap: .45rem; }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { ssrOralLink, ssrOralTitle } from '@/data/ssrInterview'
 import LearnDemo from './LearnDemo.vue'
 import LearnMissing from './LearnMissing.vue'
 import { findLesson, learnLevels, learnProjects, learnTopics, lessonBodyFile, lessonNeighbors, lessonPath, lessons, projectPath, starterPath, type Lesson } from './catalog'
@@ -155,10 +156,12 @@ async function copyExample(event: MouseEvent) {
             <summary>查看參考答法</summary>
             <p>{{ interview[1] }}</p>
           </details>
-          <RouterLink
-            :to="{ path: '/interview-practice', query: lesson.practiceTopic ? { topic: lesson.practiceTopic, level: lesson.level } : {} }"
-            class="roadmap-project-link"
-          >前往完整面試題庫與 MP3 →</RouterLink>
+          <nav class="learn-topic-nav" aria-label="延伸面試練習">
+            <RouterLink
+              :to="{ path: '/interview-practice', query: lesson.practiceTopic ? { topic: lesson.practiceTopic, level: lesson.level } : {} }"
+            >前往完整面試題庫與 MP3 →</RouterLink>
+            <RouterLink v-if="lesson.topic === 'vue'" :to="ssrOralLink">{{ ssrOralTitle }} →</RouterLink>
+          </nav>
         </section>
         <nav class="learn-next" aria-label="課程導航">
           <RouterLink v-if="neighbors?.previous" :to="courseLink(neighbors.previous)">← 上一堂 · {{ neighbors.previous.title }}</RouterLink>

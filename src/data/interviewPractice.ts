@@ -1,3 +1,5 @@
+import { ssrOralQuestions, ssrOralTitle, ssrOralTopic } from './ssrInterview'
+
 export const difficultyLabels = {
   beginner: '初階',
   intermediate: '中階',
@@ -320,6 +322,10 @@ export const practiceTopics: PracticeTopic[] = [
         followUp: { title: "實務補充", body: "同一商品若有多個網址，先定義主要網址。過期路徑可導向新頁，仍要提供的變體可設定 canonical，並讓 sitemap 以主網址為準。" },
       },
     ],
+  },
+  {
+    id: ssrOralTopic, title: ssrOralTitle, kind: 'technical',
+    questions: ssrOralQuestions,
   },
   {
     id: "js-ts", title: "JavaScript 與 TypeScript", kind: "technical",

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ssrOralLink, ssrOralTitle } from '@/data/ssrInterview'
 import { learnLevels, learnProjects, learnTopics, lessonPath, projectPath, type LearnProject } from './catalog'
 import { getRoadmapQuestionLesson, resolveRoadmap, roadmapProjects, roadmapQuestions, roadmapReferences, type FrameworkPath } from './roadmap'
 import { useLearnProgress } from './progress'
@@ -143,7 +144,10 @@ const status = (id: string) => completed(id) ? '已完成' : progress.value.entr
         <RouterLink v-if="entry.lesson" :to="lessonPath(entry.lesson)" class="roadmap-project-link">回看 {{ entry.lesson.title }} →</RouterLink>
       </details>
       <p class="learn-path-intro">每堂課的觀念檢核後有一題依教材編排的面試題。完整題庫與 MP3 可以另外複習。</p>
-      <RouterLink to="/interview-practice" class="learn-secondary">開啟完整面試題庫</RouterLink>
+      <nav class="learn-topic-nav" aria-label="面試複習">
+        <RouterLink to="/interview-practice">開啟完整面試題庫</RouterLink>
+        <RouterLink :to="ssrOralLink">{{ ssrOralTitle }}</RouterLink>
+      </nav>
     </section>
 
     <nav class="learn-topic-nav roadmap-jumps" aria-label="官方學習資料">

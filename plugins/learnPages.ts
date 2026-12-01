@@ -1,5 +1,6 @@
 import { access, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { ssrOralLink, ssrOralTitle } from '../src/data/ssrInterview'
 import {
   demoPath, findLesson, learnLevelGuides, learnLevels, learnProjects, learnTopicKeys, learnTopics, lessonBodyFile,
   lessonNeighbors, lessonPath, lessons, lessonsAtLevel, projectPath, starterPath,
@@ -75,6 +76,7 @@ export async function learnPageBodies(escape: (text: string) => string, generate
     }))
     + '</section><section id="roadmap-questions"><h2>學習常見問題</h2>'
     + roadmapQuestions.map(entry => details(entry.question, entry.answer)).join('')
+    + list([link('/interview-practice', '開啟完整面試題庫'), link(ssrOralLink, ssrOralTitle)])
     + '</section>' + list(roadmapReferences.map(entry => link(entry.url, entry.label)))))
   for (const topic of learnTopicKeys) {
     pages.set('/learn/' + topic, wrap(back + heading(learnTopics[topic].label + ' 教學', learnTopics[topic].description)
@@ -105,7 +107,8 @@ export async function learnPageBodies(escape: (text: string) => string, generate
       + '<h2>觀念檢核</h2><p>' + escape(quiz.question) + '</p>' + list(quiz.options.map(escape))
       + '<p>開啟 JavaScript 即可檢查答案與保存進度。</p></div>'
       + '<section id="lesson-interview" class="learn-panel"><h2>課後面試練習</h2><p>' + escape(interview[0]) + '</p>'
-      + details('查看參考答法', interview[1]) + '<p>' + link('/interview-practice', '前往完整面試題庫與 MP3') + '</p></section>'
+      + details('查看參考答法', interview[1]) + '<p>' + link('/interview-practice', '前往完整面試題庫與 MP3') + '</p>'
+      + (lesson.topic === 'vue' ? '<p>' + link(ssrOralLink, ssrOralTitle) + '</p>' : '') + '</section>'
       + '<nav aria-label="課程導航">' + list(navigation) + '</nav>'))
   }
 
