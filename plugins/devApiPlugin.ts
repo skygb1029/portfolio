@@ -4,7 +4,7 @@ import { analyzeStock } from '../lib/demo/stockAnalysis'
 import { parseParentingInput } from '../lib/demo/parentingParser'
 import { analyzeCustomerMessage } from '../lib/demo/customerService'
 import { sendNodeJson, readJsonBody } from '../lib/http'
-import { interviewSsrResponse } from '../api/interview-ssr'
+import { interviewSsrResponse } from '../lib/demo/interviewSsr'
 
 function readQuery(url: string): URLSearchParams {
   const i = url.indexOf('?')
@@ -21,7 +21,7 @@ async function readBody(req: IncomingMessage): Promise<Record<string, string>> {
 
 async function serveInterviewSsr(req: IncomingMessage, res: ServerResponse, next: () => void) {
   const url = req.url ?? ''
-  if (url.split('?')[0] !== '/api/interview-ssr') return next()
+  if (url.split('?')[0] !== '/api/demo/interview-ssr') return next()
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET')

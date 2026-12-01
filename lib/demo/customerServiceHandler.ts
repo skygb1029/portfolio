@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { analyzeCustomerMessage } from '../../lib/demo/customerService'
-import { readJsonBody, sendNodeJson } from '../../lib/http'
-import { getSupabaseAdmin } from '../../lib/supabase/server'
+import { analyzeCustomerMessage } from './customerService'
+import { readJsonBody, sendNodeJson } from '../http'
+import { getSupabaseAdmin } from '../supabase/server'
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export async function handleCustomerService(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'OPTIONS') {
     res.status(204).end()
     return

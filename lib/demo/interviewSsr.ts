@@ -26,7 +26,7 @@ export async function interviewSsrResponse(mode: unknown) {
   return { html, payload: mode === 'raw' ? null : item, serverReads: mode === 'composed' ? 2 : 1 }
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export async function handleInterviewSsr(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET')

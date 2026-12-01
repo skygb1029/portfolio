@@ -13,7 +13,7 @@ let liveApp: App | undefined
 let controller: AbortController | undefined
 
 async function getResult<T>(scenario: string, signal: AbortSignal) {
-  const response = await fetch('/api/interview-ssr?mode=' + scenario, { signal, cache: 'no-store' })
+  const response = await fetch('/api/demo/interview-ssr?mode=' + scenario, { signal, cache: 'no-store' })
   if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
     throw new Error('伺服器範例目前無法取得。')
   }
