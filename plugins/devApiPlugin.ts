@@ -1,9 +1,10 @@
-import type { IncomingMessage } from 'node:http'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite'
 import { analyzeStock } from '../lib/demo/stockAnalysis'
 import { parseParentingInput } from '../lib/demo/parentingParser'
 import { analyzeCustomerMessage } from '../lib/demo/customerService'
 import { sendNodeJson, readJsonBody } from '../lib/http'
+import { interviewSsrResponse } from '../api/interview-ssr'
 
 function readQuery(url: string): URLSearchParams {
   const i = url.indexOf('?')
@@ -18,10 +19,28 @@ async function readBody(req: IncomingMessage): Promise<Record<string, string>> {
   }
 }
 
+async function serveInterviewSsr(req: IncomingMessage, res: ServerResponse, next: () => void) {
+  const url = req.url ?? ''
+  if (url.split('?')[0] !== '/api/interview-ssr') return next()
+  res.setHeader('Cache-Control', 'no-store')
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET')
+    sendNodeJson(res, { error: 'Method not allowed' }, 405)
+    return
+  }
+  const modes = readQuery(url).getAll('mode')
+  const data = modes.length === 1 ? await interviewSsrResponse(modes[0]) : null
+  sendNodeJson(res, data ?? { error: 'Unknown scenario' }, data ? 200 : 400)
+}
+
 export function devApiPlugin(): Plugin {
   return {
     name: 'jr-jim-dev-api',
+    configurePreviewServer(server) {
+      server.middlewares.use(serveInterviewSsr)
+    },
     configureServer(server) {
+      server.middlewares.use(serveInterviewSsr)
       server.middlewares.use(async (req, res, next) => {
         const rawUrl = req.url ?? ''
         if (!rawUrl.startsWith('/api/')) {

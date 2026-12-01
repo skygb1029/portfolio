@@ -4,12 +4,14 @@ import { useRoute, useRouter } from 'vue-router'
 import SsrOralDrill from '@/components/SsrOralDrill.vue'
 import { difficultyLabels, practiceCounts, practiceTopics, type PracticeDifficulty } from '@/data/interviewPractice'
 import { ssrOralLink, ssrOralTitle, ssrOralTopic } from '@/data/ssrInterview'
+import { interviewLabId, labPath } from '@/features/interview/labLinks'
 
 const route = useRoute()
 const router = useRouter()
 const activeTopic = ref('all')
 const activeDifficulty = ref<PracticeDifficulty | 'all'>('all')
 const search = ref('')
+watch(() => route.query.q, value => { search.value = typeof value === 'string' ? value : '' }, { immediate: true })
 watch([() => route.query.topic, () => route.query.level], ([topic, level]) => {
   activeTopic.value = practiceTopics.find(item => item.id === topic)?.id ?? 'all'
   activeDifficulty.value = typeof level === 'string' && Object.hasOwn(difficultyLabels, level) ? level as PracticeDifficulty : 'all'
@@ -75,8 +77,8 @@ function resetFilters() {
   activeTopic.value = 'all'
   activeDifficulty.value = 'all'
   search.value = ''
-  if (writtenOnly.value || route.query.topic || route.query.level) {
-    void router.replace({ query: { ...route.query, scope: undefined, topic: undefined, level: undefined }, hash: route.hash })
+  if (writtenOnly.value || route.query.topic || route.query.level || route.query.q) {
+    void router.replace({ query: { ...route.query, scope: undefined, topic: undefined, level: undefined, q: undefined }, hash: route.hash })
   }
 }
 
@@ -119,6 +121,7 @@ onBeforeUnmount(stopAudio)
         <h1>前端面試練習</h1>
         <p>依主題和難度挑題，先自己作答，再看面試短答、教學和小練習。也可以下載 MP3 到手機複習。</p>
         <RouterLink :to="ssrOralLink" class="oral-entry" @click="activateOralDrill">開始 {{ ssrOralTitle }} →</RouterLink>
+        <RouterLink :to="labPath" class="oral-entry lab-entry">動手做題 · 實作室 →</RouterLink>
         <ul class="practice-totals" aria-label="題庫規模">
           <li><strong>{{ practiceCounts.technical }}</strong> 技術題</li>
           <li><strong>{{ practiceCounts.conversation }}</strong> 面談題</li>
@@ -231,6 +234,9 @@ onBeforeUnmount(stopAudio)
                 </details>
               </div>
             </details>
+            <RouterLink v-if="interviewLabId(question)" class="question-lab-link"
+              :to="{ path: labPath, query: { lab: interviewLabId(question) } }"
+              :aria-label="'動手實作 · ' + question.prompt">動手實作 →</RouterLink>
           </li>
         </ol>
       </section>
@@ -267,6 +273,8 @@ h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: -.
 .practice-hero p { color: #e0daec; margin-top: .95rem; max-width: 36rem; line-height: 1.8; }
 .oral-entry { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; padding: .45rem .85rem; border: 1px solid #938ac9; border-radius: .55rem; color: #f4f0ff; font-weight: 650; }
 .oral-entry:hover { background: #302743; }
+.lab-entry { margin-inline-start: .5rem; }
+.question-lab-link { display: inline-flex; align-items: center; min-height: 44px; margin-inline-start: 1rem; color: var(--practice-accent); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .practice-totals { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; padding: 0; margin: 1.4rem 0 0; list-style: none; color: #e1daec; }
 .practice-totals strong { font-size: 1.2rem; color: #f8f7ff; }
 .practice-content { padding-block: 1.8rem 4rem; }
@@ -322,6 +330,7 @@ h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: -.
 .practice :is(a, button, input, select, summary, pre):focus-visible { outline: 2px solid var(--practice-accent); outline-offset: 3px; }
 .practice-hero :is(.back-link, .oral-entry):focus-visible { outline-color: #cec8ff; }
 @media (max-width: 620px) {
+  .lab-entry { margin-inline-start: 0; margin-inline-end: .5rem; }
   .practice-filters { display: none; }
   .practice-topic-select { display: grid; gap: .45rem; }
 }

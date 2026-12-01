@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
 import { ssrOralQuestions, ssrOralReviewLink, ssrOralTitle } from '@/data/ssrInterview'
+import { labPath } from '@/features/interview/labLinks'
 
 const emit = defineEmits<{ review: [] }>()
 
@@ -67,6 +68,7 @@ async function goToStep(index: number) {
         <p>可以再練一輪，或回題庫查看完整教學、操作練習和 MP3。</p>
         <div class="oral-navigation">
           <RouterLink :to="ssrOralReviewLink" @click="emit('review')">到題庫複習</RouterLink>
+          <RouterLink :to="{ path: labPath, query: { lab: 'q13' } }">動手看 SSR 水合</RouterLink>
           <button type="button" class="oral-primary" @click="goToStep(0)">再練一輪</button>
         </div>
       </template>

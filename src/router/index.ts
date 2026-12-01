@@ -44,6 +44,11 @@ const router = createRouter({
       meta: { title: `前端面試練習 | ${siteConfig.name}` },
     },
     {
+      path: '/interview-practice/labs',
+      component: () => import('@/views/InterviewLabsView.vue'),
+      meta: { title: '面試實作室｜JR JIM' },
+    },
+    {
       path: '/articles/:id?',
       component: () => import('@/views/ArticlesView.vue'),
       props: true,

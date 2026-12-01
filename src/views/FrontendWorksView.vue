@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { frontendWorks, workPaths } from '@/data/frontendWorks'
 import { featuredCases, featuredWorkSlugs } from '@/data/portfolioHighlights'
+import { labPath } from '@/features/interview/labLinks'
 import { trackEvent } from '@/composables/useAnalytics'
 
 const moreWorks = frontendWorks.filter(work => !featuredWorkSlugs.has(work.slug))
@@ -39,6 +40,12 @@ const moreWorks = frontendWorks.filter(work => !featuredWorkSlugs.has(work.slug)
           </div>
         </li>
       </ul>
+    </section>
+
+    <section class="work-panel mt-8" aria-labelledby="portfolio-labs">
+      <h2 id="portfolio-labs" class="text-xl font-bold">從考題到實作</h2>
+      <p class="mt-2 work-note">把前端筆試做成互動練習。可以改測資、切換版面、查看 Vue 生命週期，也能觀察伺服器渲染和水合。</p>
+      <RouterLink :to="labPath" class="mt-2 inline-flex min-h-11 items-center font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">打開面試實作室 →</RouterLink>
     </section>
 
     <section class="mt-12" aria-labelledby="more-works-title">

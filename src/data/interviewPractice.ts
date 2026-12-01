@@ -12,6 +12,7 @@ export interface PracticeQuestion {
   level: PracticeDifficulty
   prompt: string
   writtenExam?: number
+  labId?: string
   answer: string
   lesson: { explanation: string; practice: string }
   followUp?: { title: string; body: string }
@@ -762,6 +763,7 @@ export const practiceTopics: PracticeTopic[] = [
     questions: [
       {
         level: 'beginner',
+        labId: 'unique',
         prompt: "陣列去重，保留每個值第一次出現的順序。",
         answer: "Set 只保留不重複的項目，並保留插入順序。將 Set 展開回陣列即可。若輸入是物件，要先確認是以物件參照還是特定欄位去重。",
         lesson: {
@@ -778,6 +780,7 @@ export const practiceTopics: PracticeTopic[] = [
       },
       {
         level: 'beginner',
+        labId: 'count-characters',
         prompt: "統計字串中各字元出現次數，略過空白。",
         answer: "用 for...of 逐一讀取 Unicode 碼位，略過空白後累加次數。以無原型物件存放計數。若題目要把帶結合符號或連接符號的使用者可見字素算成一個，須再考慮分段。",
         lesson: {
@@ -799,6 +802,7 @@ export const practiceTopics: PracticeTopic[] = [
       },
       {
         level: 'beginner',
+        labId: 'filter-object',
         prompt: "依條件篩選物件，回傳符合條件的欄位。",
         answer: "把物件的自有可列舉字串欄位轉成鍵值組，用條件篩選，再用 Object.fromEntries 建立新物件。範例保留大於零的欄位。",
         lesson: {
@@ -817,6 +821,7 @@ export const practiceTopics: PracticeTopic[] = [
       },
       {
         level: 'intermediate',
+        labId: 'debounce',
         prompt: "寫一個 debounce，讓最後一次輸入才觸發查詢。",
         answer: "保存上一個計時器，每次傳入新參數就清掉它並重新倒數。觸發時保留原本呼叫的 this 與參數。離開畫面時可以呼叫 cancel。",
         lesson: {
@@ -837,6 +842,7 @@ export const practiceTopics: PracticeTopic[] = [
       },
       {
         level: 'intermediate',
+        labId: 'group-items',
         prompt: "用欄位把陣列分組，並保留每組原有順序。",
         answer: "遍歷一次陣列，用 Map 保存對應群組。以有效鍵名取得目前群組，有資料就放進原組，沒有就先建立。傳入取鍵函式，能支援不同型別及多筆資料。",
         lesson: {
@@ -889,6 +895,7 @@ export const practiceTopics: PracticeTopic[] = [
       },
       {
         level: 'intermediate',
+        labId: 'unique-by-id',
         prompt: "依 ID 去除重複項目，只保留第一次出現。",
         answer: "Set 用來記錄看過的 ID。累積輸出時保留第一次出現的項目，維持輸入順序。若 ID 可缺省，先定義缺省項目該如何辨識。",
         lesson: {
@@ -908,6 +915,7 @@ export const practiceTopics: PracticeTopic[] = [
       },
       {
         level: 'advanced',
+        labId: 'limit-tasks',
         prompt: "限制同時執行的非同步工作數，回傳結果順序與輸入一致。",
         answer: "建立固定數量的執行者，每個執行者依序取下一個索引，將結果寫回對應位置。以下採 Promise.all 的失敗語意。若要收集全部異常，可以另外定義結果格式。",
         lesson: {
@@ -934,6 +942,7 @@ export const practiceTopics: PracticeTopic[] = [
       },
       {
         level: 'advanced',
+        labId: 'latest-search',
         prompt: "寫出只讓最新搜尋更新畫面的查詢函式。",
         answer: "用遞增序號標記請求。成功或失敗都先核對序號，只有最新請求可以更新畫面。若可控制 fetch 的來源，也能加上 AbortController 減少無用請求。",
         lesson: {

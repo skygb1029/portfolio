@@ -28,6 +28,7 @@
     "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
   }],
   "rewrites": [
+    { "source": "/interview-practice/labs", "destination": "/_seo/interview-practice/labs.html" },
     { "source": "/:page(portfolio|resume|contact|privacy|works|products|articles|interview-practice)", "destination": "/_seo/:page.html" },
     { "source": "/:section(works|product|articles)/:slug", "destination": "/_seo/:section/:slug.html" },
     { "source": "/learn", "destination": "/_seo/learn.html" },
