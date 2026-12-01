@@ -50,7 +50,7 @@ export async function learnPageBodies(escape: (text: string) => string, generate
       + ' ' + link(lessonPath(firstLesson), '從這裡開始')
   })
   pages.set('/learn', wrap(heading('前端教學', '從網頁結構、版面到互動，練習七個前端主題，做出第一個響應式作品。')
-    + '<p>' + link(roadmapUrl, '看完整學習路線') + '</p>'
+    + '<p>' + link(roadmapUrl, '看完整學習路線') + ' · ' + link('/', '用咖啡點餐認識前端') + '</p>'
     + '<h2 id="learn-paths">找到適合的學習起點</h2>' + list(levelGuides)
     + '<h2>七個學習主題</h2>' + list(learnTopicKeys.map(topic => link('/learn/' + topic, learnTopics[topic].label)))
     + '<h2 id="learn-directory">課程目錄</h2>' + catalog(lessons) + '<h2 id="learn-projects">實作專題</h2>'

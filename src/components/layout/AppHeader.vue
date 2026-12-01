@@ -6,16 +6,18 @@ const route = useRoute()
 const open = ref(false)
 const toggle = ref<HTMLButtonElement>()
 const items = [
-  ['作品案例', '/works'],
-  ['AI 產品', '/products'],
-  ['相關筆記', '/articles'],
+  ['認識前端', '/'],
   ['前端教學', '/learn'],
   ['前端面試練習', '/interview-practice'],
+  ['作品案例', '/works'],
   ['關於與履歷', '/resume'],
+  ['相關筆記', '/articles'],
+  ['AI 產品', '/products'],
   ['聯絡合作', '/contact'],
 ] as const
 function active(path: string) {
   return route.path === path || route.path.startsWith(path + '/') ||
+    (path === '/works' && route.path === '/portfolio') ||
     (path === '/products' && (route.path.startsWith('/product/') || route.path === '/demo'))
 }
 watch(() => route.fullPath, () => { open.value = false })
@@ -30,7 +32,7 @@ function closeOnEscape() {
 <template>
   <header class="sticky top-0 z-50 border-b border-zinc-200 bg-[#faf8f4]/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95" @keydown.esc="closeOnEscape">
     <div class="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center gap-3 px-5 sm:px-8">
-      <RouterLink to="/" aria-label="JR JIM 首頁" :aria-current="route.path === '/' ? 'page' : undefined" class="mr-auto inline-flex items-center gap-2.5 font-extrabold tracking-widest hover:text-indigo-600 dark:hover:text-indigo-300" @click="open = false">
+      <RouterLink to="/" aria-label="JR JIM 首頁" class="mr-auto inline-flex items-center gap-2.5 font-extrabold tracking-widest hover:text-indigo-600 dark:hover:text-indigo-300" @click="open = false">
         <span aria-hidden="true" class="h-2.5 w-2.5 rotate-45 bg-[#304ad2] dark:bg-[#ddfa86]"></span>JR JIM
       </RouterLink>
       <nav id="primary-nav" aria-label="主要導覽" class="order-last w-full flex-col gap-1 pb-3 lg:order-none lg:w-auto lg:flex-row lg:pb-0"

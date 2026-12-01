@@ -1,6 +1,15 @@
-# Jr Jim AI Product Hub
+# JR JIM 前端教學與作品
 
-Frontend Engineer × AI Product Builder — 產品入口網站。
+首頁用一個咖啡點餐範例，帶讀者認識網站的畫面、互動、後端和 App，再接續正式課程與實作。
+
+| 入口 | 用途 |
+| --- | --- |
+| `/` | 認識前端。點餐、拆解網頁、模擬送單、對照技術和練習加商品。 |
+| `/learn`、`/learn/roadmap` | 七個主題的初、中、高階課程，並提供三個階段專題。 |
+| `/interview-practice` | 課後複習、技術題庫、SSR 逐題口說和 MP3。 |
+| `/works`、`/portfolio`、`/resume` | 作品案例、職涯與合作總覽、履歷。 |
+
+首頁文字與資料位於 [src/features/intro/content.ts](./src/features/intro/content.ts)。建置時會同步輸出靜態閱讀版本。送單情境和加總練習在瀏覽器內執行。
 
 ## 技術棧
 

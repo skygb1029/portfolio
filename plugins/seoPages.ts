@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
 import { learnPageBodies } from './learnPages'
 import { createLearnAssets } from './learnAssets'
+import { firstLessonUrl, introChapters, introDestinations, introLead, introTools, orderSteps, webLayers } from '../src/features/intro/content'
 
 interface SeoPage {
   path: string
@@ -14,6 +15,24 @@ interface SeoPage {
 
 function escape(value: string) {
   return value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!)
+}
+
+function introPageBody() {
+  const chapter = (entry: { id: string; title: string; description: string }, body = '') =>
+    '<section id="' + escape(entry.id) + '"><h2>' + escape(entry.title) + '</h2><p>' + escape(entry.description) + '</p>' + body + '</section>'
+  const link = (path: string, label: string) => '<a href="' + escape(path) + '">' + escape(label) + '</a>'
+  const list = (lines: string[]) => '<ul>' + lines.map(line => '<li>' + line + '</li>').join('') + '</ul>'
+
+  return '<main id="main-content" class="intro-static"><div class="intro-wrap"><header><h1>認識前端｜從點一杯咖啡開始</h1>'
+    + '<p>' + escape(introLead) + '</p><p>開啟 JavaScript 即可操作點餐、訂單情境及練習。</p></header>'
+    + chapter(introChapters.layers, list(webLayers.map(item => escape(item.name.replace('＋ ', '') + ' · ' + item.description))))
+    + chapter(introChapters.order, '<p>' + escape(orderSteps.map(item => item.title).join(' → ')) + '</p>')
+    + chapter(introChapters.platforms)
+    + chapter(introChapters.tools, list(introTools.map(tool => escape(tool.name + ' · ' + tool.detail))))
+    + chapter(introChapters.exercise)
+    + '<section id="next-steps"><h2>接下來，做出第一個網頁</h2>'
+    + list([link(firstLessonUrl, '開始第一堂課'), ...introDestinations.map(item => link(item.to, item.title)), link('/portfolio', '作品集總覽')])
+    + '</section></div></main>'
 }
 
 export function seoPages(origin: string, pages: SeoPage[], verification?: string): Plugin {
@@ -45,8 +64,9 @@ export function seoPages(origin: string, pages: SeoPage[], verification?: string
           ]
           if (page.image) tags.push('<meta name="twitter:image" content="' + escape(origin + page.image) + '">')
           if (verification) tags.push('<meta name="google-site-verification" content="' + escape(verification) + '">')
-          const body = learningBodies.get(page.path)
-          if (body && learningCss) tags.push('<link rel="stylesheet" href="/' + escape(learningCss) + '">')
+          const learningBody = learningBodies.get(page.path)
+          const body = page.path === '/' ? introPageBody() : learningBody
+          if (learningBody && learningCss) tags.push('<link rel="stylesheet" href="/' + escape(learningCss) + '">')
           const html = template
             .replace(/<title>[\s\S]*?<\/title>/i, '')
             .replace(/<link\b[^>]*\brel="canonical"[^>]*>/gi, '')

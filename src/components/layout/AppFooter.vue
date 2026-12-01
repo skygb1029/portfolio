@@ -13,11 +13,13 @@ import { siteConfig } from '@/config/site'
           © {{ new Date().getFullYear() }} {{ siteConfig.name }}
         </p>
         <p class="mt-1 text-xs text-zinc-400">
-          前端工程作品集
+          前端教學與工程作品
         </p>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-4 text-sm text-zinc-300 sm:justify-end">
+        <RouterLink to="/learn/roadmap" class="hover:text-white hover:underline">前端學習路線</RouterLink>
         <RouterLink to="/works" class="hover:text-white hover:underline">作品案例</RouterLink>
+        <RouterLink to="/portfolio" class="hover:text-white hover:underline">作品集總覽</RouterLink>
         <RouterLink to="/privacy" class="hover:text-white hover:underline">GA4 報表隱私權政策</RouterLink>
         <RouterLink to="/contact" class="hover:text-white hover:underline">聯絡合作</RouterLink>
         <a

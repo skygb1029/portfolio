@@ -17,7 +17,13 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: HomeView,
-      meta: { title: siteConfig.brand },
+      meta: { title: '認識前端｜JR JIM' },
+    },
+    {
+      path: '/portfolio',
+      name: 'portfolio',
+      component: () => import('@/views/PortfolioView.vue'),
+      meta: { title: '作品集總覽｜JR JIM' },
     },
     {
       path: '/learn',
@@ -131,13 +137,23 @@ const router = createRouter({
       if (to.path === from.path && to.hash === from.hash) return false
     }
     if (to.hash) {
-      return { el: to.hash, behavior: 'smooth', top: 80 }
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      return { el: to.hash, behavior: reducedMotion ? 'instant' : 'smooth', top: 80 }
     }
     return { top: 0 }
   },
 })
 
 const legacySections: Record<string, string> = {
+  '#career': '/portfolio#career',
+  '#skills': '/portfolio#skills',
+  '#testimonials': '/portfolio#testimonials',
+  '#enterprise': '/portfolio#enterprise',
+  '#about': '/resume',
+  '#contact': '/contact',
+  '#blog': '/articles',
+  '#ai-products': '/products',
+  '#interview-practice': '/interview-practice',
   '#github': '/resume#resume-github',
   '#product-hub': '/products',
   '#metrics': '/products',

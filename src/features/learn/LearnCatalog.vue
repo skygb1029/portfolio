@@ -69,6 +69,7 @@ function updateQuery(nextLevel = level.value) {
           <a href="#learn-paths" class="learn-secondary">選擇學習程度</a>
           <a href="#learn-projects" class="learn-secondary">查看實作專題</a>
         </div>
+        <p><RouterLink to="/" class="roadmap-project-link">第一次接觸？先用咖啡點餐認識前端 →</RouterLink></p>
       </div>
       <div class="learn-hero-track">
         <div class="learn-track-header"><h2>七個學習主題</h2><span>完成 {{ completed }}／{{ lessons.length }} 堂</span></div>

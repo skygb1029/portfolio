@@ -19,7 +19,8 @@ export function portfolioLearnPage(page: Omit<PortfolioPage, 'image' | 'article'
 }
 
 export const publicPages = [
-  { path: '/', title: 'JR JIM｜許智鈞的前端工程作品集', description: '許智鈞的前端工程作品集。瀏覽企業系統、AI 產品、技術筆記與完整履歷。' },
+  { path: '/', title: '認識前端｜從點一杯咖啡開始｜JR JIM', description: '零基礎前端入門。用咖啡點餐理解 HTML、CSS、JavaScript、前後端與 App 的關係，接續前端教學、實作與作品案例。', image: '/learn-assets/intro/iced-latte.webp' },
+  { path: '/portfolio', title: '作品集總覽｜許智鈞 JR JIM', description: '許智鈞的職涯時間軸、企業前端案例、技能與合作方式。' },
   { path: '/works', title: '前端作品案例｜JR JIM', description: '瀏覽 Demi Studio、IBoxPost、DAYFORM 電商、醫療影像與血液透析排班等前端案例及操作入口。' },
   { path: '/products', title: 'AI 產品｜JR JIM', description: '探索 AI 股票秘書的證交所收盤行情、晨報分析與問答功能。' },
   { path: '/articles', title: '相關筆記｜JR JIM', description: '閱讀 Vue 3、LINE Bot、AI 產品與前端系統整合的實作筆記，包含 Live2D 和 WebSocket。' },
