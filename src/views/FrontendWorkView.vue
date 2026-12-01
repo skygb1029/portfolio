@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent } from 'vue'
 import { frontendWorks, hasInlineDemo, workPaths, type WorkSlug } from '@/data/frontendWorks'
 import { findRelatedArticle } from '@/data/blog'
+import IBoxPostCase from '@/components/work/IBoxPostCase.vue'
 const props = defineProps<{ slug: WorkSlug; demo?: boolean }>()
 const work = computed(() => frontendWorks.find(item => item.slug === props.slug)!)
 const relatedArticle = computed(() => findRelatedArticle(workPaths(props.slug).case))
@@ -23,7 +24,14 @@ const screens = {
       <p class="text-sm font-medium text-indigo-700 dark:text-indigo-300">{{ work.area }}</p>
       <h1 class="mt-2 text-balance text-4xl font-bold tracking-tight sm:text-5xl">{{ work.title }}<span v-if="demo"> Demo</span></h1>
       <p class="mt-4 text-lg text-zinc-600 dark:text-zinc-300">{{ demo ? work.walkthrough : work.summary }}</p>
-      <a v-if="!demo" :href="workPaths(slug).fullDemo" :target="slug === 'dayform' ? '_blank' : undefined" rel="noopener" class="mt-5 inline-flex rounded-full bg-indigo-700 px-5 py-2.5 font-semibold text-white hover:bg-indigo-800">{{ slug === 'demi-studio' ? '瀏覽正式網站' : slug === 'dayform' ? '查看專案 ↗' : '開啟完整 Demo' }}</a>
+      <div v-if="!demo" class="mt-5 flex flex-wrap items-center gap-3">
+        <RouterLink v-if="slug === 'iboxpost'" :to="workPaths(slug).demo" class="inline-flex min-h-11 items-center rounded-full bg-indigo-700 px-5 py-2.5 font-semibold text-white hover:bg-indigo-800">開始 90 秒導覽</RouterLink>
+        <a :href="workPaths(slug).fullDemo" :target="slug === 'dayform' ? '_blank' : undefined" rel="noopener"
+          class="inline-flex min-h-11 items-center rounded-full px-5 py-2.5 font-semibold"
+          :class="slug === 'iboxpost' ? 'border border-zinc-300 hover:border-indigo-600 dark:border-zinc-700 dark:hover:border-indigo-400' : 'bg-indigo-700 text-white hover:bg-indigo-800'">
+          {{ slug === 'demi-studio' ? '瀏覽正式網站' : slug === 'dayform' ? '查看專案 ↗' : '開啟完整 Demo' }}
+        </a>
+      </div>
     </header>
     <template v-if="demo">
       <a :href="workPaths(slug).fullDemo" class="mb-4 inline-block text-sm font-semibold text-indigo-700 underline dark:text-indigo-300">開啟原介面的完整 Demo</a>
@@ -32,7 +40,8 @@ const screens = {
       </p>
       <component v-if="hasInlineDemo(slug)" :is="screens[slug]" :key="slug" />
     </template>
-    <div v-else class="grid gap-5 md:grid-cols-[1.35fr_1fr]">
+    <IBoxPostCase v-if="!demo && slug === 'iboxpost'" />
+    <div v-if="!demo" class="grid gap-5 md:grid-cols-[1.35fr_1fr]">
       <article class="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <img :src="'/case-previews/' + slug + '.jpg'" :alt="work.title + '原介面展示'" width="1440" height="810" class="aspect-video w-full border-b border-zinc-200 object-cover dark:border-zinc-800">
         <div class="p-6 sm:p-8">

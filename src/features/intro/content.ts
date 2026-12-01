@@ -1,6 +1,11 @@
 import { ssrOralLink } from '../../data/ssrInterview'
 
 export const introTitle = '認識前端'
+export const portfolioIntroduction = '我是許智鈞，專注於企業系統的前端開發。我擅長把醫療、物流和電商的複雜流程做成好操作、可驗證的介面。'
+export const portfolioLinks = [
+  { to: '/works#featured-cases', label: '看精選工程案例' },
+  { to: '/resume', label: '看履歷' },
+] as const
 export const introLead = '你打開網頁點咖啡，看到菜單、把冰拿鐵改成兩杯，畫面上的總價立刻更新。從你看到的畫面、點下去的按鈕，到網站給你的回饋，都是前端要照顧的事。'
 export const firstLessonUrl = '/learn/html/semantic-structure'
 export const lattePrice = 120

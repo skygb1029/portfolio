@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { frontendWorks, workPaths } from '@/data/frontendWorks'
+import { featuredCases, featuredWorkSlugs } from '@/data/portfolioHighlights'
 import { trackEvent } from '@/composables/useAnalytics'
+
+const moreWorks = frontendWorks.filter(work => !featuredWorkSlugs.has(work.slug))
 </script>
 
 <template>
@@ -10,12 +13,42 @@ import { trackEvent } from '@/composables/useAnalytics'
       從物流寄件到醫療工作流程，這裡記錄我負責的前端介面、資料整合與互動。每個案例都有可操作的展示。
     </p>
     <RouterLink to="/portfolio" class="mt-3 inline-flex min-h-11 items-center font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">查看職涯與作品集總覽 →</RouterLink>
-    <ul class="mt-10 grid gap-4 sm:grid-cols-2">
-      <li v-for="work in frontendWorks" :key="work.slug" class="motion-card overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+
+    <section id="featured-cases" class="mt-10" aria-labelledby="featured-cases-title">
+      <h2 id="featured-cases-title" class="text-2xl font-bold tracking-tight sm:text-3xl">精選工程案例</h2>
+      <ul class="mt-5 grid gap-4 md:grid-cols-3">
+        <li v-for="item in featuredCases" :key="item.path" class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+          <img v-if="'image' in item" :src="item.image" alt="" width="1440" height="810" loading="lazy"
+            class="aspect-[16/9] w-full border-b border-zinc-200 object-cover dark:border-zinc-800">
+          <div v-else class="grid aspect-[16/9] content-center justify-items-center gap-1 bg-indigo-100 px-3 text-indigo-950 dark:bg-indigo-950 dark:text-indigo-100">
+            <p class="text-sm font-semibold">{{ item.metric.label }}</p>
+            <p class="flex flex-wrap items-baseline justify-center gap-x-3 text-3xl font-bold tabular-nums sm:text-4xl">
+              <span>{{ item.metric.from }}</span><span>→</span><span>{{ item.metric.to }}</span>
+            </p>
+            <p class="text-sm">固定合成資料的重構比較</p>
+          </div>
+          <div class="flex flex-1 flex-col p-5">
+            <p class="text-sm font-semibold text-indigo-700 dark:text-indigo-300">{{ item.capability }}</p>
+            <h3 class="mt-1 text-xl font-bold">{{ item.title }}</h3>
+            <p class="mt-2 leading-7 text-zinc-700 dark:text-zinc-200">{{ item.description }}</p>
+            <p class="mt-3 mb-4 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{{ item.verify }}</p>
+            <div class="mt-auto flex flex-wrap items-center gap-x-4">
+              <RouterLink :to="item.path" :aria-label="'閱讀案例 · ' + item.title" class="inline-flex min-h-11 items-center font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">閱讀案例</RouterLink>
+              <RouterLink :to="item.demo" class="inline-flex min-h-11 items-center font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">{{ item.demoLabel }} <span class="ml-1" aria-hidden="true">→</span></RouterLink>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="mt-12" aria-labelledby="more-works-title">
+    <h2 id="more-works-title" class="text-2xl font-bold tracking-tight sm:text-3xl">更多作品</h2>
+    <ul class="mt-5 grid gap-4 sm:grid-cols-2">
+      <li v-for="work in moreWorks" :key="work.slug" class="motion-card overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <img :src="'/case-previews/' + work.slug + '.jpg'" :alt="work.title + '展示畫面'" width="1440" height="810" loading="lazy" class="aspect-video w-full border-b border-zinc-200 object-cover dark:border-zinc-800">
         <div class="p-6">
           <p class="text-sm font-medium text-indigo-700 dark:text-indigo-300">{{ work.area }}</p>
-          <h2 class="mt-3 text-2xl font-semibold">{{ work.title }}</h2>
+          <h3 class="mt-3 text-2xl font-semibold">{{ work.title }}</h3>
           <p class="mt-3 leading-7 text-zinc-600 dark:text-zinc-300">{{ work.summary }}</p>
           <div class="mt-6 flex flex-wrap items-center gap-4">
             <RouterLink :to="workPaths(work.slug).case" class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-semibold hover:border-indigo-600 dark:border-zinc-700 dark:hover:border-indigo-400">案例介紹</RouterLink>
@@ -26,5 +59,6 @@ import { trackEvent } from '@/composables/useAnalytics'
         </div>
       </li>
     </ul>
+    </section>
   </section>
 </template>

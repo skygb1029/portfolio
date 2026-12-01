@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
 import { learnPageBodies } from './learnPages'
 import { createLearnAssets } from './learnAssets'
-import { firstLessonUrl, introChapters, introDestinations, introLead, introTools, orderSteps, webLayers } from '../src/features/intro/content'
+import { firstLessonUrl, introChapters, introDestinations, introLead, introTools, orderSteps, portfolioIntroduction, portfolioLinks, webLayers } from '../src/features/intro/content'
 
 interface SeoPage {
   path: string
@@ -24,7 +24,8 @@ function introPageBody() {
   const list = (lines: string[]) => '<ul>' + lines.map(line => '<li>' + line + '</li>').join('') + '</ul>'
 
   return '<main id="main-content" class="intro-static"><div class="intro-wrap"><header><h1>認識前端｜從點一杯咖啡開始</h1>'
-    + '<p>' + escape(introLead) + '</p><p>開啟 JavaScript 即可操作點餐、訂單情境及練習。</p></header>'
+    + '<p>' + escape(introLead) + '</p><p>開啟 JavaScript 即可操作點餐、訂單情境及練習。</p>'
+    + '<p>' + escape(portfolioIntroduction) + '</p>' + list(portfolioLinks.map(item => link(item.to, item.label))) + '</header>'
     + chapter(introChapters.layers, list(webLayers.map(item => escape(item.name.replace('＋ ', '') + ' · ' + item.description))))
     + chapter(introChapters.order, '<p>' + escape(orderSteps.map(item => item.title).join(' → ')) + '</p>')
     + chapter(introChapters.platforms)

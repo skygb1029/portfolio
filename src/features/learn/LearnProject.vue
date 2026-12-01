@@ -51,7 +51,7 @@ function changeCheck(project: LearnProject, id: string, event: Event) {
           </ol>
           <a class="learn-button" :href="starterPath(learnProject.starter, learnProject.starterFormat)" download>{{ learnProject.starterFormat === 'zip' ? '下載專題 ZIP' : '下載專題起始檔' }}</a>
         </section>
-        <LearnDemo :demo="learnProject.demo" :title="learnProject.title" :forms="learnProject.demoForms" tall />
+        <LearnDemo id="project-demo" :demo="learnProject.demo" :title="learnProject.title" :forms="learnProject.demoForms" tall />
         <section v-if="assessment" id="project-assessment" class="learn-panel project-assessment" aria-labelledby="project-assessment-title">
           <h2 id="project-assessment-title">交付與自評</h2>
           <p>{{ learnProject.submission }}</p>

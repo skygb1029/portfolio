@@ -4,7 +4,7 @@ import WebLayers from '@/features/intro/WebLayers.vue'
 import OrderFlow from '@/features/intro/OrderFlow.vue'
 import {
   americanoPrice, firstLessonUrl, introChapters, introDestinations, introLead,
-  introTitle, introTools, lattePrice, platforms,
+  introTitle, introTools, lattePrice, platforms, portfolioIntroduction, portfolioLinks,
 } from '@/features/intro/content'
 import '@/features/intro/intro.css'
 
@@ -43,6 +43,12 @@ function checkTotal() {
             <a class="intro-button" href="#coffee-demo">動手試一下 <span aria-hidden="true">↘</span></a>
             <RouterLink class="intro-button intro-secondary" to="/learn/roadmap">直接看學習路線</RouterLink>
           </div>
+          <aside class="intro-author" aria-label="作者與作品">
+            <p>{{ portfolioIntroduction }}</p>
+            <nav aria-label="作品與履歷">
+              <RouterLink v-for="link in portfolioLinks" :key="link.to" :to="link.to">{{ link.label }} <span aria-hidden="true">→</span></RouterLink>
+            </nav>
+          </aside>
         </div>
 
         <article id="coffee-demo" class="intro-coffee" tabindex="-1" aria-labelledby="coffee-title">
@@ -95,6 +101,9 @@ function checkTotal() {
           <p>{{ introChapters.order.description }}</p>
         </header>
         <OrderFlow :quantity="quantity" />
+        <p class="intro-case-link">
+          <RouterLink to="/works/iboxpost">看 IBoxPost 怎麼把表單、驗證和查件串起來 <span aria-hidden="true">→</span></RouterLink>
+        </p>
       </div>
     </section>
 
