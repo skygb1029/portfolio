@@ -57,7 +57,7 @@ export const frontendWorks = [
       '串接 OpenAI 撰稿與 Meta Threads 官方發布、成效 API。',
       '實作持久化背景排程、帳戶隔離、取消與避免重複發布的狀態。',
     ],
-    walkthrough: '可直接試用草稿看板與日曆。AI 撰稿需要 OpenAI API 金鑰，實際發文與成效同步需要已授權的 Threads 帳戶。',
+    walkthrough: '先查看草稿與排程流程。Threads 實際發文已完成測試帳戶驗證，一般使用者目前尚不能授權自己的帳戶發布。',
   },
   {
     slug: 'night-parcel',
@@ -105,7 +105,7 @@ export const frontendWorks = [
       '實作本機存檔、雲端角色管理及送交主持人審核的流程。',
       '整理規則、場景和角色資訊，讓玩家從建立調查員一路進到團務。',
     ],
-    walkthrough: '開啟建立調查員頁面，調整屬性和技能點，再查看即時角色卡預覽。',
+    walkthrough: '先在單人劇本快速創卡，再擲骰、調查線索並走到結局。正式團務可另外建立完整角色卡並送主持人審核。',
   },
   {
     slug: 'maia-inference',
@@ -182,4 +182,36 @@ export const workPaths = (slug: WorkSlug) => ({
   case: '/works/' + slug,
   demo: '/works/' + slug + '/demo',
   fullDemo: hasInlineDemo(slug) ? '/project-demos/' + slug + '/index.html' + originalEntry[slug] : externalDemos[slug],
+})
+
+export const workAccessLabels = {
+  interactive: '可直接體驗',
+  sample: '測試環境／示範資料',
+  limited: '部分功能需授權',
+  site: '公開網站',
+} as const
+
+export type WorkAccess = keyof typeof workAccessLabels
+
+const workAccessBySlug: Record<WorkSlug, { kind: WorkAccess; action: string; note: string }> = {
+  'demi-studio': { kind: 'site', action: '瀏覽品牌網站', note: '可瀏覽攝影作品、方案與常見問題，未開放內容後台。' },
+  iboxpost: { kind: 'sample', action: '開啟物流展示', note: '以示範資料操作，不會建立真實寄件單。' },
+  dayform: { kind: 'sample', action: '開啟測試商店', note: '公開展示使用綠界測試環境，不需輸入真實卡號。' },
+  'night-parcel': { kind: 'interactive', action: '開始遊玩', note: '點按畫面或按空白鍵起飛。' },
+  'little-days': { kind: 'interactive', action: '開啟拼貼工作室', note: '用自己的照片試排版，完成後可下載 PNG。' },
+  postroom: { kind: 'limited', action: '查看產品介紹', note: '可先了解草稿與排程；實際發文已用測試帳戶驗證，尚未開放一般使用者授權發布。' },
+  'last-train': { kind: 'interactive', action: '登上末班車', note: '滑動推進故事，音效可自行開啟。' },
+  'last-ride': { kind: 'interactive', action: '走進末班樂園', note: '滑動或用章節列切換場景，含突發驚嚇。' },
+  'investigator-archive': { kind: 'interactive', action: '開始單人調查', note: '單人劇本可直接遊玩；正式團務創卡需登入與邀請。' },
+  'maia-inference': { kind: 'sample', action: '開啟影像流程展示', note: '請用合成 X 光範例，不要上傳真實病患影像。' },
+  'gene-rule': { kind: 'sample', action: '開啟規則比對展示', note: '僅供瀏覽示範資料與規則。' },
+  'patient-journey': { kind: 'sample', action: '開啟病患歷程展示', note: '使用示範病患資料與合成 X 光。' },
+  hms: { kind: 'sample', action: '開啟排班展示', note: '可試床位篩選與統計，僅使用示範資料。' },
+}
+
+export const formalInvestigatorCardUrl = externalDemos['investigator-archive'] + 'cards/create'
+
+export const workAccess = (slug: WorkSlug) => ({
+  ...workAccessBySlug[slug],
+  href: slug === 'investigator-archive' ? externalDemos[slug] + 'solo' : workPaths(slug).fullDemo,
 })
