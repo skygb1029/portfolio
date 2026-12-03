@@ -38,7 +38,7 @@ const projects = [
 <template>
   <div class="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
     <header class="rounded-3xl border border-zinc-200 bg-gradient-to-br from-indigo-50 to-white p-7 sm:p-12 dark:border-zinc-800 dark:from-indigo-950/60 dark:to-zinc-900">
-      <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">許智鈞 <span class="text-2xl sm:text-3xl">{{ siteConfig.name }}</span></h1>
+      <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">{{ siteConfig.name }}</h1>
       <p class="mt-3 text-lg font-medium text-indigo-700 dark:text-indigo-300">{{ siteConfig.title }}</p>
       <div class="mt-6 max-w-3xl space-y-4 text-lg leading-8 text-zinc-700 sm:text-xl sm:leading-9 dark:text-zinc-300">
         <p>我有約 7 年前端開發經驗，主要使用 Vue、JavaScript 與 TypeScript。曾參與醫療影像、物流會員與排班系統，也做過電商、房地產及企業內部系統。</p>

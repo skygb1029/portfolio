@@ -40,7 +40,8 @@ function checkTotal() {
           <h1 id="intro-title">你每天都在<br>用<span>前端。</span></h1>
           <p class="intro-lead">{{ introLead }}</p>
           <div class="intro-cta-row">
-            <a class="intro-button" href="#coffee-demo">動手試一下 <span aria-hidden="true">↘</span></a>
+            <RouterLink class="intro-button" to="/portfolio">看工程作品集 <span aria-hidden="true">→</span></RouterLink>
+            <a class="intro-button intro-secondary" href="#coffee-demo">動手試一下 <span aria-hidden="true">↘</span></a>
             <RouterLink class="intro-button intro-secondary" to="/learn/roadmap">直接看學習路線</RouterLink>
           </div>
           <aside class="intro-author" aria-label="作者與作品">

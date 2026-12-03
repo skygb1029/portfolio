@@ -1,7 +1,7 @@
 import { ssrOralLink } from '../../data/ssrInterview'
 
 export const introTitle = '認識前端'
-export const portfolioIntroduction = '我是許智鈞，專注於企業系統的前端開發。我擅長把醫療、物流和電商的複雜流程做成好操作、可驗證的介面。'
+export const portfolioIntroduction = '我是 Jr Jim，約 7 年前端開發經驗，主力 Vue 與 TypeScript。曾做過企業客服的即時資料整合、醫療 AI 的語音互動，以及電商與物流流程。'
 export const portfolioLinks = [
   { to: '/works#featured-cases', label: '看精選工程案例' },
   { to: '/resume', label: '看履歷' },

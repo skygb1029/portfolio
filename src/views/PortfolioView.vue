@@ -1,14 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { trackEvent } from '@/composables/useAnalytics'
 import { frontendWorks, workPaths, type WorkSlug } from '@/data/frontendWorks'
+import RecruiterOverview from '@/components/sections/RecruiterOverview.vue'
 import HomeProfileSections from '@/components/sections/HomeProfileSections.vue'
-import ProfileSnow from '@/components/sections/ProfileSnow.vue'
-import { siteConfig } from '@/config/site'
 import { blogPosts } from '@/data/blog'
 
-const gitVersion = __GIT_VERSION__
-const heroHovered = ref(false)
 
 const featuredWorks = frontendWorks.slice(0, 2)
 const otherWorks = frontendWorks.slice(2)
@@ -31,30 +27,7 @@ const details: Record<WorkSlug, string> = {
 
 <template>
   <div class="home-surface">
-  <section id="home" class="masthead">
-    <div aria-hidden="true" class="pointer-events-none absolute -top-32 left-1/4 h-[500px] w-[500px] rounded-full bg-indigo-500/20 blur-[120px] animate-float"></div>
-    <div aria-hidden="true" class="pointer-events-none absolute right-0 bottom-0 h-[400px] w-[400px] rounded-full bg-violet-500/15 blur-[100px] animate-float-delayed"></div>
-    <div aria-hidden="true" class="pointer-events-none absolute top-1/2 left-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-500/10 blur-[80px] animate-pulse-glow"></div>
-    <ProfileSnow :paused="heroHovered" />
-    <div class="home-frame masthead-grid">
-      <div class="masthead-copy">
-        <h1>JR JIM <span>許智鈞</span></h1>
-        <ul class="hero-roles" aria-label="專業角色">
-          <li v-for="role in siteConfig.roles" :key="role">{{ role }}</li>
-        </ul>
-        <p v-if="gitVersion" class="git-version">Git 版號 <code>{{ gitVersion }}</code></p>
-        <div class="masthead-actions">
-          <RouterLink to="/resume" class="hero-button">看完整履歷 <span aria-hidden="true">↗</span></RouterLink>
-          <RouterLink to="/works" class="hero-contact">看作品案例 <span aria-hidden="true">→</span></RouterLink>
-        </div>
-      </div>
-
-      <div class="hero-orbit" aria-hidden="true">
-        <span class="hero-monogram"
-          @pointerenter="heroHovered = true" @pointerleave="heroHovered = false" @pointercancel="heroHovered = false">JR.</span>
-      </div>
-    </div>
-  </section>
+  <RecruiterOverview />
 
   <nav class="home-frame profile-nav" aria-label="首頁內容">
     <RouterLink to="/portfolio#career">職涯時間軸</RouterLink>
@@ -158,54 +131,10 @@ const details: Record<WorkSlug, string> = {
 .home-frame { width: min(100% - 3rem, 80rem); margin-inline: auto; }
 .home-surface { background: #f7f7f5; color: #171925; }
 :global(.dark .home-surface) { background: #0b0b0d; color: #f4f3f6; }
-.masthead {
-  position: relative;
-  overflow: hidden;
-  background: #0b0b0d;
-  color: #f7f7fa;
-}
-.masthead-grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: .92fr 1.08fr;
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 4rem);
-  padding-block: clamp(2.6rem, 4.7vw, 5.25rem);
-}
-.masthead h1 { font-size: clamp(3.6rem, 7vw, 7.3rem); font-weight: 850; line-height: 1.06; letter-spacing: -.065em; }
-.masthead h1 span { display: block; margin-top: .23em; color: #f7f7fa; font-size: .76em; letter-spacing: -.04em; }
-.hero-roles { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.5rem; }
-.hero-roles li { padding: .43rem .85rem; color: #f5e9cb; border: 1px solid #d4af3763; border-radius: 99rem; font-size: 1rem; font-weight: 650; }
-.git-version { margin-top: .8rem; color: #d3cfe2; font-size: .95rem; }
-.git-version code { margin-left: .35rem; color: #f2db9a; }
-.masthead-actions, .card-links { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; }
-.masthead-actions { margin-top: 1.75rem; }
+.card-links { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; }
 .hero-button { display: inline-flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .86rem 1.25rem; border-radius: 99rem; background: #e6c776; color: #1b1710; font-weight: 800; transition: background .2s, transform .2s; }
 .hero-button:hover { background: #f4db9a; transform: translateY(-2px); }
-.hero-contact { color: #fff; font-weight: 650; padding-block: .8rem; }
-.hero-contact:hover { text-decoration: underline; text-underline-offset: .27em; }
-.hero-orbit, .profile-monogram {
-  background-image: radial-gradient(circle at 15% 27%, #d4af37 0 2px, transparent 3px), radial-gradient(circle at 78% 19%, #d4af37 0 2px, transparent 3px), radial-gradient(circle at 83% 70%, #d4af37 0 2px, transparent 3px), repeating-linear-gradient(26deg, transparent 0 62px, #d4af3726 63px, transparent 64px), repeating-linear-gradient(115deg, transparent 0 77px, #d4af3729 78px, transparent 79px);
-}
-.hero-orbit { position: relative; display: grid; place-items: center; width: min(100%, 29rem); aspect-ratio: 1.5; justify-self: center; mask-image: radial-gradient(ellipse, #000 40%, #0008 65%, transparent 78%); }
-.hero-orbit::after { content: ''; position: absolute; inset: 0 25%; border-right: 1px solid #e3bd63; border-radius: 50%; transform: rotate(22deg); pointer-events: none; }
-.hero-monogram, .profile-monogram { color: #e6c776; font-family: Georgia, serif; font-weight: 700; letter-spacing: -.1em; }
-.hero-monogram { display: block; font-size: clamp(5rem, 13vw, 12rem); line-height: 1; padding-right: .1em; }
-.profile-monogram { display: grid; place-items: center; border-right: 1px solid #d4af3770; font-size: clamp(2.9rem, 8vw, 6rem); padding-right: .12em; }
-@media (prefers-reduced-motion: no-preference) {
-  .hero-monogram {
-    background: linear-gradient(112deg, #e6c776 36%, #fff9df 48%, #fff 51%, #e6c776 64%);
-    background-size: 300% 100%;
-    background-clip: text;
-    color: transparent;
-    animation: monogram-flash 3s ease-out infinite;
-  }
-  @keyframes monogram-flash {
-    0%, 73.333% { background-position: 100% 0; filter: drop-shadow(0 0 0 transparent); }
-    85% { filter: drop-shadow(0 0 14px #fff0ab80); }
-    to { background-position: 0 0; filter: drop-shadow(0 0 0 transparent); }
-  }
-}
+.profile-monogram { display: grid; place-items: center; border-right: 1px solid #d4af3770; color: #e6c776; font: 700 clamp(2.9rem, 8vw, 6rem) Georgia, serif; letter-spacing: -.1em; padding-right: .12em; }
 .profile-board { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); max-width: 39rem; margin: 2rem auto 0; overflow: hidden; border-radius: 1.45rem; background: #0d1117; color: #f7f7f5; border: 1px solid #d4af3759; box-shadow: 0 14px 35px #0d111730; }
 .profile-board-copy { padding: clamp(1rem, 2.5vw, 2rem); }
 .profile-board h2 { font-size: clamp(1.35rem, 3vw, 2.5rem); font-weight: 800; }
@@ -251,13 +180,8 @@ const details: Record<WorkSlug, string> = {
 .profile-grid p { margin-block: .4rem .8rem; color: var(--home-muted); line-height: 1.75; }
 .contact-section { padding-block: clamp(2.75rem, 5vw, 5rem); }
 .contact-band { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding: clamp(1.35rem, 4vw, 3.5rem); border-radius: 1.6rem; background: #201b37; color: #f7f7fa; }
-@media (max-width: 800px) {
-  .masthead-grid { grid-template-columns: 1fr; }
-  .hero-orbit { display: none; }
-}
 @media (max-width: 600px) {
   .home-frame { width: calc(100% - 2rem); }
-  .masthead h1 { font-size: clamp(3.3rem, 12vw, 4.5rem); }
   .work-grid, .profile-grid { grid-template-columns: 1fr; }
   .profile-grid section + section { padding-left: 0; border-top: 1px solid var(--home-line); border-left: 0; }
   .index-row { grid-template-columns: 1fr auto; gap: .25rem .6rem; }
