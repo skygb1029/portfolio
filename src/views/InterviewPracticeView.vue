@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SsrOralDrill from '@/components/SsrOralDrill.vue'
+import CompanyInterviewBank from '@/components/CompanyInterviewBank.vue'
 import { difficultyLabels, practiceCounts, practiceTopics, type PracticeDifficulty } from '@/data/interviewPractice'
 import { ssrOralLink, ssrOralTitle, ssrOralTopic } from '@/data/ssrInterview'
 import { interviewLabId, labPath } from '@/features/interview/labLinks'
@@ -122,6 +123,7 @@ onBeforeUnmount(stopAudio)
         <p>依主題和難度挑題，先自己作答，再看面試短答、教學和小練習。也可以下載 MP3 到手機複習。</p>
         <RouterLink :to="ssrOralLink" class="oral-entry" @click="activateOralDrill">開始 {{ ssrOralTitle }} →</RouterLink>
         <RouterLink :to="labPath" class="oral-entry lab-entry">動手做題 · 實作室 →</RouterLink>
+        <a href="#company-interview" class="oral-entry lab-entry">公司別面試題庫 →</a>
         <ul class="practice-totals" aria-label="題庫規模">
           <li><strong>{{ practiceCounts.technical }}</strong> 技術題</li>
           <li><strong>{{ practiceCounts.conversation }}</strong> 面談題</li>
@@ -240,6 +242,7 @@ onBeforeUnmount(stopAudio)
           </li>
         </ol>
       </section>
+      <CompanyInterviewBank />
     </div>
   </div>
 </template>
