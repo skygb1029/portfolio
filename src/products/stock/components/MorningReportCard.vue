@@ -1,11 +1,24 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { WebMorningReport } from '../services/stockApi'
 
-defineProps<{
+const props = defineProps<{
   data: WebMorningReport | null
   loading: boolean
   error: string | null
 }>()
+
+const currentSignal = computed(() => {
+  const report = props.data
+  if (!report || report.prediction?.state !== 'current' || report.prediction.date !== report.date) return null
+  return report.prediction.direction
+})
+const staleDate = computed(() => {
+  const report = props.data
+  if (report?.prediction?.state !== 'stale') return null
+  const date = report.prediction.date
+  return date && date < report.date ? date : null
+})
 
 function directionColor(direction: string): string {
   if (direction === '偏多') return 'text-emerald-400'
@@ -29,29 +42,26 @@ function directionColor(direction: string): string {
 
     <p v-else-if="error" class="text-sm text-rose-300">{{ error }}</p>
 
-    <p v-else-if="data && !data.mainLines.length && !data.observations.length" class="text-sm text-amber-200">目前晨報缺少可核對的市場資料。收盤行情請看上方證交所資料。</p>
     <div v-else-if="data" class="space-y-4">
-      <div class="flex flex-wrap items-end gap-4">
-        <div>
-          <p class="text-xs uppercase tracking-wide text-slate-400">市場方向</p>
-          <p class="text-2xl font-bold" :class="directionColor(data.direction)">
-            {{ data.direction }}
-          </p>
-          <p class="text-sm text-slate-400">{{ data.status }}</p>
-        </div>
-        <div class="flex gap-6">
-          <div>
-            <p class="text-xs text-slate-400">上漲機率</p>
-            <p class="text-xl font-semibold text-emerald-400">{{ data.upProbability }}%</p>
-          </div>
-          <div>
-            <p class="text-xs text-slate-400">下跌機率</p>
-            <p class="text-xl font-semibold text-rose-400">{{ data.downProbability }}%</p>
-          </div>
-        </div>
+      <div>
+        <p class="text-xs tracking-wide text-slate-400">當日模型方向</p>
+        <p v-if="currentSignal" class="text-2xl font-bold" :class="directionColor(currentSignal)">
+          {{ currentSignal }}
+        </p>
+        <p v-else class="font-semibold text-amber-200">尚未有可確認的當日訊號</p>
+        <p v-if="staleDate" class="mt-1 text-sm text-slate-400">
+          最近訊號資料日期：{{ staleDate }}。舊訊號不代表今日方向。
+        </p>
+        <p v-else-if="!data.prediction" class="mt-1 text-sm text-slate-400">
+          目前來源未提供可核對的訊號日期。
+        </p>
+        <p v-if="currentSignal" class="mt-1 text-sm text-slate-400">模型訊號不是市場漲跌機率。</p>
+        <p v-if="!data.mainLines.length && !data.observations.length" class="mt-2 text-sm text-slate-400">
+          目前晨報缺少可核對的市場資料。收盤行情請看上方證交所資料。
+        </p>
       </div>
 
-      <p v-if="data.summary" class="rounded-lg bg-slate-800/60 px-3 py-2 text-sm text-slate-200">
+      <p v-if="currentSignal && data.summary" class="rounded-lg bg-slate-800/60 px-3 py-2 text-sm text-slate-200">
         {{ data.summary }}
       </p>
 
@@ -74,14 +84,14 @@ function directionColor(direction: string): string {
       </div>
 
       <div v-if="data.observations.length">
-        <h3 class="mb-2 text-sm font-medium text-slate-300">今日觀察</h3>
+        <h3 class="mb-2 text-sm font-medium text-slate-300">晨報觀察</h3>
         <ul class="list-inside list-disc space-y-1 text-sm text-slate-300">
           <li v-for="obs in data.observations" :key="obs">{{ obs }}</li>
         </ul>
       </div>
 
-      <div>
-        <h3 class="mb-2 text-sm font-medium text-slate-300">今日風險</h3>
+      <div v-if="currentSignal && data.risks.length">
+        <h3 class="mb-2 text-sm font-medium text-slate-300">當日風險</h3>
         <ul class="list-inside list-disc space-y-1 text-sm text-amber-200/90">
           <li v-for="risk in data.risks" :key="risk">{{ risk }}</li>
         </ul>

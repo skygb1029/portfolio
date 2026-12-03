@@ -19,7 +19,7 @@ function directionColor(direction: string): string {
   <section class="rounded-2xl border border-slate-700/80 bg-slate-900/80 p-5 shadow-lg">
     <header class="mb-4 flex items-center justify-between">
       <h2 class="text-lg font-semibold text-white">關注標的</h2>
-      <span v-if="date" class="text-xs text-slate-400">{{ date }}</span>
+      <span v-if="date" class="text-xs text-slate-400">查詢日 {{ date }}</span>
     </header>
 
     <div v-if="loading" class="grid gap-3 sm:grid-cols-2">
@@ -39,21 +39,26 @@ function directionColor(direction: string): string {
             <p class="font-mono text-sm font-semibold text-white">{{ item.symbol }}</p>
             <p class="text-xs text-slate-400">{{ item.displayLabel }}</p>
           </div>
-          <p class="text-sm font-semibold" :class="directionColor(item.direction)">
-            {{ item.direction }}
+          <p v-if="item.signal?.state === 'current' && item.signal.direction && item.signal.date" class="text-sm font-semibold" :class="directionColor(item.signal.direction)">
+            {{ item.signal.direction }}
           </p>
         </div>
-        <div class="mt-2 flex gap-4 text-xs">
-          <span class="text-emerald-400">↑ {{ item.upProbability }}%</span>
-          <span class="text-rose-400">↓ {{ item.downProbability }}%</span>
-        </div>
-        <p v-if="item.summary" class="mt-2 line-clamp-2 text-xs text-slate-400">
+        <p v-if="item.signal?.state === 'current' && item.signal.date" class="mt-2 text-xs text-slate-300">
+          模型快照 {{ item.signal.date }} · {{ item.signal.observedDriverCount }} 個板塊因子，非即時行情
+        </p>
+        <p v-else-if="item.signal?.state === 'stale' && item.signal.date && item.signal.direction" class="mt-2 text-xs text-amber-200">
+          今日資料不足 · {{ item.signal.date }} 曾為{{ item.signal.direction }}，僅供回顧
+        </p>
+        <p v-else class="mt-2 text-xs text-amber-200">
+          {{ item.signal?.state === 'insufficient' ? '板塊因子不足，暫不顯示方向' : '暫無可確認日期的訊號' }}
+        </p>
+        <p v-if="item.signal?.state === 'current' && item.signal.date && item.summary" class="mt-2 text-xs text-slate-400">
           {{ item.summary }}
         </p>
       </article>
 
       <p v-if="symbols.length === 0" class="text-sm text-slate-500 sm:col-span-2">
-        關注標的資料載入中
+        目前沒有關注標的資料
       </p>
     </div>
   </section>

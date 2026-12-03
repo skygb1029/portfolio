@@ -46,12 +46,21 @@ export interface WebMorningMainLine {
   reason: string
 }
 
+/** Missing on older stock backends. Legacy direction/probabilities are not verified signals. */
+export interface WebMorningPrediction {
+  state: 'current' | 'stale' | 'missing'
+  date: string | null
+  generatedAt: string | null
+  direction: '偏多' | '偏空' | '中性' | null
+}
+
 export interface WebMorningReport {
+  prediction?: WebMorningPrediction
   date: string
   direction: string
   status: string
-  upProbability: number
-  downProbability: number
+  upProbability: number | null
+  downProbability: number | null
   mainLines: WebMorningMainLine[]
   observations: string[]
   risks: string[]
@@ -93,13 +102,22 @@ export interface WebChatResponse {
 
 export type ChatFeedbackRating = 'helpful' | 'not_helpful'
 
+export interface WebFocusSignal {
+  state: "current" | "stale" | "missing" | "insufficient";
+  date: string | null;
+  generatedAt: string | null;
+  direction: string | null;
+  observedDriverCount: number;
+}
+
 export interface WebFocusSymbol {
-  symbol: string
-  displayLabel: string
-  direction: string
-  upProbability: number
-  downProbability: number
-  summary: string | null
+  symbol: string;
+  displayLabel: string;
+  direction: string;
+  upProbability: number | null;
+  downProbability: number | null;
+  summary: string | null;
+  signal?: WebFocusSignal;
 }
 
 export interface WebFocusSymbolsResponse {
