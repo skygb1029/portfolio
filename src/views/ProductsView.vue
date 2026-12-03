@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { publicProductLandings } from '@/data/productLandings'
+import IgHandoffDemo from '@/components/demo/IgHandoffDemo.vue'
 </script>
 
 <template>
@@ -32,13 +33,8 @@ import { publicProductLandings } from '@/data/productLandings'
         <p class="mt-2 leading-7 text-zinc-600 dark:text-zinc-300">把常見問題、客服對話和人工接手放進同一個商家後台。</p>
         <p class="mb-5 mt-3 text-sm leading-6 text-zinc-600 dark:text-zinc-300">已用模擬訊息測試：轉人工後，對話繼續收件，但機器人停止回覆，避免和真人客服同時回訊。</p>
         <details class="mt-auto w-full border-t border-zinc-200 pt-3 text-sm dark:border-zinc-700">
-          <summary class="min-h-8 cursor-pointer font-semibold text-indigo-700 dark:text-indigo-300">查看轉人工流程</summary>
-          <ol class="mt-2 list-decimal space-y-2 pl-5 leading-6 text-zinc-700 dark:text-zinc-300">
-            <li>需要人工協助時，系統標記為待接手，並只送一次提示。</li>
-            <li>等候與人工處理期間，新的文字與附件仍留在對話紀錄。</li>
-            <li>客服從同一條對話接續處理，不需請客人重講一次。</li>
-          </ol>
-          <p class="mt-3 leading-6 text-zinc-600 dark:text-zinc-300">此處僅展示流程，不連線 IG，也不會傳送訊息。</p>
+          <summary class="flex min-h-11 cursor-pointer items-center font-semibold text-indigo-700 dark:text-indigo-300">試玩轉人工流程</summary>
+          <IgHandoffDemo />
         </details>
       </li>
     </ul>

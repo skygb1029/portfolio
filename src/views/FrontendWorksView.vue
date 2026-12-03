@@ -7,12 +7,21 @@ import { trackEvent } from '@/composables/useAnalytics'
 
 const moreWorks = frontendWorks.filter(work => !featuredWorkSlugs.has(work.slug))
 const accessFilter = ref<'all' | WorkAccess>('all')
+const search = ref('')
 const accessOptions = Object.entries(workAccessLabels).filter(([kind]) =>
   moreWorks.some(work => workAccess(work.slug).kind === kind),
 )
-const visibleWorks = computed(() => moreWorks.filter(work =>
-  accessFilter.value === 'all' || workAccess(work.slug).kind === accessFilter.value,
-))
+const normalizedSearch = computed(() => search.value.trim().toLocaleLowerCase())
+const visibleWorks = computed(() => moreWorks.filter(work => {
+  const access = workAccess(work.slug)
+  const matchesAccess = accessFilter.value === 'all' || access.kind === accessFilter.value
+  const keywords = [work.title, work.slug, work.area, work.summary].join(' ').toLocaleLowerCase()
+  return matchesAccess && keywords.includes(normalizedSearch.value)
+}))
+function resetFilters() {
+  search.value = ''
+  accessFilter.value = 'all'
+}
 </script>
 
 <template>
@@ -59,6 +68,8 @@ const visibleWorks = computed(() => moreWorks.filter(work =>
     <section class="mt-12" aria-labelledby="more-works-title">
     <h2 id="more-works-title" class="text-2xl font-bold tracking-tight sm:text-3xl">更多作品</h2>
     <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <label for="work-search" class="text-sm font-semibold">搜尋更多作品</label>
+      <input id="work-search" v-model="search" type="search" placeholder="例如 COC 或發文間" class="min-h-11 w-full max-w-56 rounded-lg border border-zinc-400 bg-white px-3 text-zinc-900 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100">
       <label for="work-access-filter" class="text-sm font-semibold">依體驗方式篩選</label>
       <select id="work-access-filter" v-model="accessFilter" class="min-h-11 max-w-full rounded-lg border border-zinc-400 bg-white px-3 text-zinc-900 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100">
         <option value="all">全部作品</option>
@@ -66,7 +77,11 @@ const visibleWorks = computed(() => moreWorks.filter(work =>
       </select>
       <p role="status" class="text-sm text-zinc-600 dark:text-zinc-300">顯示 {{ visibleWorks.length }} 件作品</p>
     </div>
-    <ul class="mt-5 grid gap-4 sm:grid-cols-2">
+    <div v-if="!visibleWorks.length" class="mt-5 rounded-xl border border-zinc-300 p-4 dark:border-zinc-700">
+      <p>沒有符合目前條件的作品。</p>
+      <button type="button" class="min-h-11 font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300" @click="resetFilters">清除搜尋與篩選</button>
+    </div>
+    <ul v-else class="mt-5 grid gap-4 sm:grid-cols-2">
       <li v-for="work in visibleWorks" :key="work.slug" class="motion-card overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <img :src="'/case-previews/' + work.slug + '.jpg'" :alt="work.title + '展示畫面'" width="1440" height="810" loading="lazy" class="aspect-video w-full border-b border-zinc-200 object-cover dark:border-zinc-800">
         <div class="p-6">
