@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { briefs, buildBrief, practitionerNotes } from './aiCollaboration'
 
 const flow = [
   ['01', '釐清問題', '人先定使用者、目的、範圍與不能改的行為。AI 找缺口、把假設列成待確認。'],
@@ -29,6 +30,28 @@ const prompt = `請先不要改程式。以 Vue 商品查詢頁為例，產出�
 5. 分別列單元、元件與端到端測試，保留需實際帳號或正式環境滿足的項目。
 規格核對後，再提出最小改動、回歸測試及上線觀察方式。不要用真實客戶資料、金鑰或未經同意的外部服務。`
 
+const briefId = ref<(typeof briefs)[number]['id']>('search')
+const currentBrief = computed(() => briefs.find(item => item.id === briefId.value) ?? briefs[0])
+const briefText = computed(() => buildBrief(currentBrief.value))
+const briefStatus = ref('')
+let clipboardAttempt = 0
+
+function selectBrief(id: (typeof briefs)[number]['id']) {
+  briefId.value = id
+  clipboardAttempt++
+  briefStatus.value = ''
+}
+
+async function copyBrief() {
+  const attempt = ++clipboardAttempt
+  try {
+    await navigator.clipboard.writeText(briefText.value)
+    if (attempt === clipboardAttempt) briefStatus.value = '已複製這個情境的交接提示詞。'
+  } catch {
+    if (attempt === clipboardAttempt) briefStatus.value = '無法使用剪貼簿，請直接選取下方文字複製。'
+  }
+}
+
 async function copyPrompt() {
   try {
     await navigator.clipboard.writeText(prompt)
@@ -49,6 +72,7 @@ async function copyPrompt() {
         <p>不必跟每一個模型版本。把時間用在理解使用者、掌握瀏覽器、審查改動和驗證結果。AI 幫你更快產出候選方案，你負責證明哪個能用。</p>
         <div class="learn-actions">
           <a href="#ai-worked-example" class="learn-primary">看完整實例 ↓</a>
+          <a href="#ai-handoff" class="learn-secondary">練習和 AI 交接</a>
           <RouterLink to="/interview-practice?topic=ai-delivery#heading-ai-delivery" class="learn-secondary">練兩道面試題 →</RouterLink>
         </div>
       </div>
@@ -60,6 +84,7 @@ async function copyPrompt() {
 
     <nav class="ai-nav" aria-label="本頁目錄">
       <a href="#ai-workflow">工作流程</a><a href="#ai-worked-example">圖文規格與測試</a>
+      <a href="#ai-handoff">AI 交接練習</a><a href="#ai-field-notes">開發者心得</a>
       <a href="#ai-prompt">提示詞</a><a href="#ai-roadmap">成長規劃</a>
     </nav>
 
@@ -103,6 +128,60 @@ async function copyPrompt() {
         <label class="ai-check"><input v-model="checked" type="checkbox" :value="active.id"> 我已練過 {{ active.id }}</label>
         <p role="status">練習進度：{{ checked.length }} / {{ cases.length }}</p>
         <p>建議驗法：純函式測試請求識別，元件測試控制快慢回應，端到端測試填表、重試與焦點。正式站驗收另記版本、瀏覽器、輸入、預期和實際結果。</p>
+      </div>
+    </section>
+
+    <section id="ai-handoff" class="ai-section">
+      <p class="ai-kicker">動手練 · 前端 × AI 交接</p>
+      <h2>不要只說「幫我改好」：讓 AI 看懂，也讓工程師接得下去</h2>
+      <figure class="ai-diagram">
+        <figcaption>用三次交接把需求變成可驗收的改動</figcaption>
+        <ol><li>你提供情境、版本與邊界</li><li>AI 回規格、疑問與測試</li><li>你帶失敗證據回來，讓 AI 針對問題修正</li></ol>
+        <p>每一輪保留三樣東西：核准的規格、可審查的差異、可重跑的驗收紀錄。換人或換 AI 時，交接這三樣比整段聊天有用。</p>
+      </figure>
+      <div class="ai-panel ai-brief">
+        <h3>選一個情境，練習第一輪交接</h3>
+        <p>範例都能直接貼到 Cursor 或 Codex。此頁只切換範例和複製文字，不會把內容送給 AI。</p>
+        <div class="ai-case-nav" aria-label="前端協作情境">
+          <button v-for="item in briefs" :key="item.id" type="button" :aria-pressed="briefId === item.id" @click="selectBrief(item.id)">{{ item.title }}</button>
+        </div>
+        <div class="ai-case">
+          <p><strong>有失敗證據時，下一輪怎麼說：</strong>{{ currentBrief.feedback }}</p>
+        </div>
+        <button class="learn-button" type="button" @click="copyBrief">複製這個情境的交接提示詞</button>
+        <p role="status">{{ briefStatus }}</p>
+        <pre class="ai-prompt">{{ briefText }}</pre>
+      </div>
+      <div class="ai-grid">
+        <div class="ai-panel"><h3>要 AI 附的證據</h3><p>哪個版本、修改哪些檔案、怎麼重現、預期與實際哪裡不同、測試跑在哪個環境。貼 Console、Network 或截圖前，先移除敏感資訊。</p></div>
+        <div class="ai-panel"><h3>前端工程師親自做的檢查</h3><p>在真瀏覽器走一次流程，看鍵盤焦點、窄版、空與錯誤狀態。先要求人審核截圖基準，不要看到差異就自動更新；正式上線另查真資料、整合和回滾。</p></div>
+      </div>
+    </section>
+
+    <section id="ai-field-notes" class="ai-section">
+      <p class="ai-kicker">實作者心得 · 原始出處</p>
+      <h2>別人怎麼用，哪一步值得帶回自己的專案？</h2>
+      <p>以下是公開的第一手分享，不是本站訪談或使用成效保證。每則都拆成作者經驗和可以自己驗證的練習。</p>
+      <div class="ai-grid">
+        <article v-for="item in practitionerNotes" :key="item.url" class="ai-panel">
+          <p class="ai-source-label">{{ item.author }} · {{ item.label }}</p>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.report }}</p>
+          <p><strong>帶回專案：</strong>{{ item.practice }}</p>
+          <p class="ai-sources"><a :href="item.url">閱讀 {{ item.author }} 的原文 ↗</a></p>
+        </article>
+      </div>
+      <div class="ai-grid">
+        <div class="ai-panel">
+          <h3>照著做：從瀏覽器操作寫測試</h3>
+          <p>先用使用者看得到的名稱定位控制，不綁 CSS 細節。再在相同環境做截圖比對；截圖通過不代表鍵盤和資料行為正確。</p>
+          <p class="ai-sources"><a href="https://playwright.dev/docs/best-practices">Playwright 測試最佳實務</a> · <a href="https://playwright.dev/docs/test-snapshots">視覺比對教學</a></p>
+        </div>
+        <div class="ai-panel">
+          <h3>怎麼知道 AI 真的省時間？</h3>
+          <p>Stack Overflow 的調查反映開發者遇到的困擾，不是工時實驗；METR 的後續文章也提醒，新一輪資料不足以可靠估計當時工具的提速。我會在自己的任務上記錄規格、審查、修錯與驗收的總時間，而不只算產碼速度。</p>
+          <p class="ai-sources"><a href="https://survey.stackoverflow.co/2025/ai">Stack Overflow 2025 調查</a> · <a href="https://metr.org/blog/2026-02-24-uplift-update/">METR 2026 研究更新</a></p>
+        </div>
       </div>
     </section>
 
@@ -160,6 +239,8 @@ async function copyPrompt() {
 .ai-case { border-radius: .45rem; padding: .75rem; }
 .ai-check { display: inline-flex; align-items: center; gap: .5rem; }
 .ai-prompt { white-space: pre-wrap; font: inherit; color: var(--learn-ink); }
+.ai-brief > button, .ai-brief > pre { margin-top: .65rem; }
+.ai-source-label { font-size: .9rem; font-weight: 700; }
 .ai-sources a { color: var(--learn-blue); text-decoration: underline; }
 @media (max-width: 55rem) { .ai-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 40rem) { .ai-grid, .ai-flow { grid-template-columns: minmax(0, 1fr); } }
