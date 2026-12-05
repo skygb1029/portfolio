@@ -25,10 +25,36 @@ interface PracticeTopic {
   id: string
   title: string
   kind: 'technical' | 'conversation' | 'exercise'
+  textOnly?: boolean
   questions: PracticeQuestion[]
 }
 
 export const practiceTopics: PracticeTopic[] = [
+  {
+    id: 'ai-delivery', title: 'AI 協作與資深專案管理', kind: 'conversation', textOnly: true,
+    questions: [
+      {
+        level: 'intermediate',
+        prompt: '你會怎麼指示 AI 製作一份有圖解、詳細規則與完整測試項目的前端規劃書？你如何確認它達到需求？',
+        answer: '我先讓 AI 根據目標、現有流程和限制起草，產出流程圖、畫面狀態、API 契約和需求編號，再讓每條需求對到有步驟與預期結果的測試。未確認的規則先標待確認。我會和開發及 QA 核對，再用實際操作驗證，不把 AI 草稿或模擬通過當成驗收。',
+        lesson: {
+          explanation: '以前端搜尋為例，規格不能只寫「顯示結果」。要明定載入、空資料、失敗、重試及舊請求晚回。測試需要可重現的前置條件、輸入與預期畫面，並標出自動、人工及正式環境待驗項目。',
+          practice: '用自己的專案挑一段流程，口頭說出一張流程圖、兩條規則、兩項驗收測試，以及你會親自核對的地方。',
+        },
+        followUp: { title: 'AI 自己寫的測試都通過，能上線了嗎？', body: '先確認測試對到原始需求，且破壞關鍵行為時測試會失敗。依功能補真實環境驗收，並分別記錄本機與正式站證據。' },
+      },
+      {
+        level: 'advanced',
+        prompt: '如果站在資深專案經理的角度，你會怎麼分配前端、後端和 QA 的工作？第三方規格還沒定時會如何安排？',
+        answer: '我先把目標與交期對齊，找出會卡最多人的決策，確認誰有權決定。前端先用已約定的暫定契約做畫面狀態，後端釐清第三方規格，QA 先建正常與失敗測資。每件工作有負責人、交付物和驗收條件，等正式契約確認後再做整合與上線判斷。',
+        lesson: {
+          explanation: '把「可以先做」和「非等不可」分開。能演示的 UI 不等於金流或權限已串通；先設定確認點，讓後端、前端和 QA 用同一組案例驗證，而不是最後才各自拼裝。',
+          practice: '假設金流廠商的規格還沒回覆但本週要交付，說明你會給三個角色什麼任務、哪一步不能先假設、到哪個確認點要調整交期。',
+        },
+        followUp: { title: '如果團隊是資深工程師，還要把每一步派下去嗎？', body: '只對齊目標、界線、依賴與驗收，讓負責人選實作方式。遇到跨組決策或風險，再提早協調。' },
+      },
+    ],
+  },
   {
     id: "vue", title: "Vue 核心觀念", kind: "technical",
     questions: [
@@ -971,6 +997,6 @@ export const practiceTopics: PracticeTopic[] = [
 export const practiceCounts = {
   written: practiceTopics.reduce((sum, topic) => sum + topic.questions.filter(question => question.writtenExam).length, 0),
   technical: practiceTopics.filter(topic => topic.kind === 'technical').reduce((sum, topic) => sum + topic.questions.length, 0),
-  conversation: practiceTopics.find(topic => topic.kind === 'conversation')!.questions.length,
+  conversation: practiceTopics.filter(topic => topic.kind === 'conversation').reduce((sum, topic) => sum + topic.questions.length, 0),
   exercise: practiceTopics.find(topic => topic.kind === 'exercise')!.questions.length,
 }

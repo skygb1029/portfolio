@@ -87,6 +87,11 @@ function updateQuery(nextLevel = level.value) {
       <p>{{ learnTopics[topic].description }}</p>
     </header>
 
+    <section v-if="!topic" class="learn-directory" aria-labelledby="ai-workshop-entry">
+      <h2 id="ai-workshop-entry">AI 前端教學</h2>
+      <p class="learn-path-intro">用 AI 做需求圖解、前後端分工、開發與測試。從一個 Vue 搜尋實例走到可驗收的規格。</p>
+      <RouterLink to="/learn/ai-frontend" class="learn-button">開始 AI 前端工作坊 →</RouterLink>
+    </section>
     <section v-if="!topic" id="learn-paths" class="learn-directory" aria-labelledby="learn-paths-title">
       <h2 id="learn-paths-title">找到適合的學習起點</h2>
       <p class="learn-path-intro">選擇最符合目前能力的描述，就能開始或接續該程度的課程。</p>

@@ -35,6 +35,7 @@ const audioScopeLabel = computed(() => {
   return writtenOnly.value ? '筆試回顧 · ' + level : level
 })
 const audioTrackCount = practiceTopics.reduce((total, topic) => {
+  if (topic.textOnly) return total
   const levels = new Set(topic.questions.map(question => question.level))
   const writtenLevels = new Set(topic.questions.filter(question => question.writtenExam).map(question => question.level))
   return total + 1 + levels.size + (writtenLevels.size ? 1 + writtenLevels.size : 0)
@@ -123,6 +124,7 @@ onBeforeUnmount(stopAudio)
         <p>依主題和難度挑題，先自己作答，再看面試短答、教學和小練習。也可以下載 MP3 到手機複習。</p>
         <RouterLink :to="ssrOralLink" class="oral-entry" @click="activateOralDrill">開始 {{ ssrOralTitle }} →</RouterLink>
         <RouterLink :to="labPath" class="oral-entry lab-entry">動手做題 · 實作室 →</RouterLink>
+        <RouterLink to="/learn/ai-frontend" class="oral-entry lab-entry">AI 前端教學 →</RouterLink>
         <a href="#company-interview" class="oral-entry lab-entry">公司別面試題庫 →</a>
         <ul class="practice-totals" aria-label="題庫規模">
           <li><strong>{{ practiceCounts.technical }}</strong> 技術題</li>
@@ -197,14 +199,15 @@ onBeforeUnmount(stopAudio)
           <h2 :id="'heading-' + topic.id">{{ topic.title }}</h2>
           <span>{{ topic.questions.length }} 題</span>
         </div>
-        <div class="topic-audio">
+        <div v-if="!topic.textOnly" class="topic-audio">
           <p class="audio-scope">MP3 {{ audioScopeLabel }} · {{ topic.audioQuestionCount }} 題</p>
           <audio :key="topic.audioUrl" controls preload="none" :src="topic.audioUrl" :data-topic="topic.id"
             :aria-label="topic.title + ' ' + audioScopeLabel + ' ' + audioLabel" @play="audioStarted"></audio>
           <a :href="topic.audioUrl" download
             :aria-label="'下載 ' + topic.title + ' ' + audioScopeLabel + ' ' + audioLabel + ' MP3'">下載 MP3 <span class="audio-version">{{ audioLabel }}</span><span aria-hidden="true">↓</span></a>
         </div>
-        <p v-if="topic.questions.length < topic.audioQuestionCount" class="practice-count audio-search-note">關鍵字搜尋只篩選下方文字題目。</p>
+        <p v-if="topic.textOnly" class="practice-count">口說練習題 · 附文字解答與追問</p>
+        <p v-else-if="topic.questions.length < topic.audioQuestionCount" class="practice-count audio-search-note">關鍵字搜尋只篩選下方文字題目。</p>
         <ol class="question-list">
           <li v-for="question in topic.questions" :key="question.prompt">
             <details :open="expandedAnswers.has(question.prompt)" @toggle="trackAnswer($event, question.prompt)">
