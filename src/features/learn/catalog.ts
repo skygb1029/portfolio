@@ -1,8 +1,8 @@
-import { nextLessons } from './nextLessons.js'
-import { intermediateLessons } from './intermediateLessons.js'
-import { intermediateProject } from './intermediateProject.js'
-import { advancedLessons } from './advancedLessons.js'
-import { advancedProject } from './advancedProject.js'
+import { nextLessons } from './nextLessons.ts'
+import { intermediateLessons } from './intermediateLessons.ts'
+import { intermediateProject } from './intermediateProject.ts'
+import { advancedLessons } from './advancedLessons.ts'
+import { advancedProject } from './advancedProject.ts'
 
 export const learnTopics = {
   html: { label: 'HTML', symbol: '</>', description: '從語意結構、連結與圖片開始，完成可使用的網頁表單。' },

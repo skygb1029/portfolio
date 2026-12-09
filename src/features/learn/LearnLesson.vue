@@ -130,6 +130,7 @@ async function copyExample(event: MouseEvent) {
         </section>
         <section id="lesson-quiz" class="learn-panel">
           <h2>觀念檢核</h2>
+          <RouterLink class="learn-secondary" :to="{ path: '/interview-practice', query: { mode: 'exam', examTopic: 'learn-' + lesson.topic }, hash: '#interview-exam' }">抽這類題目做考卷 →</RouterLink>
           <form @submit.prevent="checkAnswer">
             <fieldset class="learn-checks">
               <legend>{{ lesson.exercise.quiz.question }}</legend>
@@ -140,6 +141,13 @@ async function copyExample(event: MouseEvent) {
               {{ quizFeedback === 'correct' ? lesson.exercise.quiz.feedback : quizFeedback === 'retry' ? '再想一下。可以回到觀念說明確認後重試。' : '' }}
             </p>
           </form>
+          <details class="learn-panel">
+            <summary>學習模式：看簡易答案與完整教學</summary>
+            <p><strong>簡易答案：</strong>{{ lesson.exercise.quiz.options[lesson.exercise.quiz.correct] }}</p>
+            <p><strong>完整教學：</strong>{{ lesson.exercise.quiz.feedback }}</p>
+            <p><strong>動手實作：</strong>{{ lesson.exercise.task }}</p>
+            <a href="#lesson-exercise">回到本課練習 ↑</a>
+          </details>
         </section>
         <section class="learn-panel learn-finish">
           <div>

@@ -1,4 +1,4 @@
-import { ssrOralQuestions, ssrOralTitle, ssrOralTopic } from './ssrInterview'
+import { ssrOralQuestions, ssrOralTitle, ssrOralTopic } from './ssrInterview.ts'
 
 export const difficultyLabels = {
   beginner: '初階',

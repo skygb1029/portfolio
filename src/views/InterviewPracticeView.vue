@@ -3,12 +3,18 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SsrOralDrill from '@/components/SsrOralDrill.vue'
 import CompanyInterviewBank from '@/components/CompanyInterviewBank.vue'
+import InterviewExam from '@/components/InterviewExam.vue'
 import { difficultyLabels, practiceCounts, practiceTopics, type PracticeDifficulty } from '@/data/interviewPractice'
 import { ssrOralLink, ssrOralTitle, ssrOralTopic } from '@/data/ssrInterview'
 import { interviewLabId, labPath } from '@/features/interview/labLinks'
 
 const route = useRoute()
 const router = useRouter()
+const examMode = computed(() => route.query.mode === 'exam')
+function setMode(exam: boolean) {
+  stopAudio()
+  void router.replace({ query: { ...route.query, mode: exam ? 'exam' : undefined }, hash: '' })
+}
 const activeTopic = ref('all')
 const activeDifficulty = ref<PracticeDifficulty | 'all'>('all')
 const search = ref('')
@@ -41,7 +47,7 @@ const audioTrackCount = practiceTopics.reduce((total, topic) => {
   return total + 1 + levels.size + (writtenLevels.size ? 1 + writtenLevels.size : 0)
 }, 0) * audioModes.length
 const allPrompts = practiceTopics.flatMap(topic => topic.questions.map(question => question.prompt))
-const expandedAnswers = ref(new Set<string>())
+const expandedAnswers = ref(new Set(allPrompts))
 let playing: HTMLAudioElement | null = null
 
 const shownTopics = computed(() => {
@@ -111,6 +117,7 @@ watch(shownTopics, topics => {
   if (playing && !topics.some(topic => topic.id === playing?.dataset.topic)) stopAudio()
 })
 watch([activeDifficulty, audioMode, writtenOnly], stopAudio, { flush: 'sync' })
+watch(examMode, stopAudio)
 onBeforeUnmount(stopAudio)
 </script>
 
@@ -122,10 +129,10 @@ onBeforeUnmount(stopAudio)
         <RouterLink class="back-link" to="/learn/roadmap">前端學習路線</RouterLink>
         <h1>前端面試練習</h1>
         <p>依主題和難度挑題，先自己作答，再看面試短答、教學和小練習。也可以下載 MP3 到手機複習。</p>
-        <RouterLink :to="ssrOralLink" class="oral-entry" @click="activateOralDrill">開始 {{ ssrOralTitle }} →</RouterLink>
-        <RouterLink :to="labPath" class="oral-entry lab-entry">動手做題 · 實作室 →</RouterLink>
-        <RouterLink to="/learn/ai-frontend" class="oral-entry lab-entry">AI 前端教學 →</RouterLink>
-        <a href="#company-interview" class="oral-entry lab-entry">公司別面試題庫 →</a>
+        <RouterLink v-if="!examMode" :to="ssrOralLink" class="oral-entry" @click="activateOralDrill">開始 {{ ssrOralTitle }} →</RouterLink>
+        <RouterLink v-if="!examMode" :to="labPath" class="oral-entry lab-entry">動手做題 · 實作室 →</RouterLink>
+        <RouterLink v-if="!examMode" to="/learn/ai-frontend" class="oral-entry lab-entry">AI 前端教學 →</RouterLink>
+        <a v-if="!examMode" href="#company-interview" class="oral-entry lab-entry">依題型練習 →</a>
         <ul class="practice-totals" aria-label="題庫規模">
           <li><strong>{{ practiceCounts.technical }}</strong> 技術題</li>
           <li><strong>{{ practiceCounts.conversation }}</strong> 面談題</li>
@@ -136,6 +143,12 @@ onBeforeUnmount(stopAudio)
     </header>
 
     <div class="practice-frame practice-content">
+      <div class="practice-actions mode-actions" role="group" aria-label="練習模式">
+        <button type="button" :aria-pressed="!examMode" @click="setMode(false)">學習模式｜題目＋解答</button>
+        <button type="button" :aria-pressed="examMode" @click="setMode(true)">考試模式｜組卷作答</button>
+      </div>
+      <InterviewExam v-if="examMode" />
+      <template v-else>
       <SsrOralDrill v-if="activeTopic === ssrOralTopic && !writtenOnly" @review="activateOralDrill" />
       <div class="practice-tools">
         <label for="practice-search">搜尋題目<span class="sr-only">或主題</span></label>
@@ -246,11 +259,16 @@ onBeforeUnmount(stopAudio)
         </ol>
       </section>
       <CompanyInterviewBank />
+      </template>
     </div>
   </div>
 </template>
 
 <style scoped>
+.mode-actions { display:flex; flex-wrap: wrap; gap:.5rem; margin-bottom:1rem; }
+.mode-actions button { min-height:44px; padding:.55rem .85rem; border:1px solid var(--practice-border); border-radius:.65rem; color:var(--practice-text); font-weight:700; background:var(--practice-card); }
+.mode-actions button[aria-pressed=true] { background:var(--practice-selected); border-color:var(--practice-accent); color:var(--practice-accent); }
+.mode-actions button:focus-visible {outline:2px solid var(--practice-accent);outline-offset:2px;}
 .practice {
   --practice-text: #171925;
   --practice-muted: #50546d;
