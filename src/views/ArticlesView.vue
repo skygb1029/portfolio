@@ -78,6 +78,28 @@ function listLink(group?: string, page = 1) {
         <section v-for="(section, index) in post.sections" :id="'note-' + (index + 1)" :key="section.heading" class="mt-8 max-w-3xl border-l-2 border-indigo-200 pl-4 dark:border-indigo-800">
           <h2 class="text-xl font-bold sm:text-2xl">{{ section.heading }}</h2>
           <p class="mt-3 text-base leading-8 text-zinc-700 sm:text-lg sm:leading-9 dark:text-zinc-300">{{ section.body }}</p>
+          <figure v-if="section.diagram" class="mt-5 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 dark:border-indigo-800 dark:bg-indigo-950/30 sm:p-5">
+            <figcaption class="mb-3 text-sm font-bold text-indigo-900 dark:text-indigo-200">{{ section.diagram.caption }}</figcaption>
+            <ol class="m-0 grid gap-2 p-0 sm:grid-cols-2">
+              <li v-for="(step, stepIndex) in section.diagram.steps" :key="step" class="flex gap-3 rounded-lg bg-white px-3 py-3 text-sm leading-6 text-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
+                <span aria-hidden="true" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-950 dark:bg-indigo-800 dark:text-white">{{ stepIndex + 1 }}</span>
+                <span>{{ step }}</span>
+              </li>
+            </ol>
+          </figure>
+          <figure v-if="section.chart" class="mt-5 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-900 sm:p-5">
+            <figcaption class="mb-4 text-sm font-bold text-zinc-900 dark:text-zinc-100">{{ section.chart.caption }}（{{ section.chart.unit }}）</figcaption>
+            <ul class="space-y-4">
+              <li v-for="bar in section.chart.bars" :key="bar.label">
+                <div class="mb-1 flex items-baseline justify-between gap-2 text-sm leading-6 text-zinc-800 dark:text-zinc-100">
+                  <span>{{ bar.label }}</span><span class="shrink-0 font-semibold tabular-nums">{{ bar.value.toFixed(2) }}</span>
+                </div>
+                <div aria-hidden="true" class="h-3 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
+                  <div class="h-full rounded-full" :class="bar.kind === 'observed' ? 'bg-indigo-600 dark:bg-indigo-400' : 'bg-teal-700 dark:bg-teal-400'" :style="{ width: (bar.value / section.chart.max * 100) + '%' }"></div>
+                </div>
+              </li>
+            </ul>
+          </figure>
           <p v-for="paragraph in section.paragraphs" :key="paragraph" class="mt-3 text-base leading-8 text-zinc-700 sm:text-lg sm:leading-9 dark:text-zinc-300">{{ paragraph }}</p>
           <div v-if="section.table" class="mt-4 overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-700">
             <table class="w-full border-collapse text-left text-sm leading-relaxed sm:text-base">

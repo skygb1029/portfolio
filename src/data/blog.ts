@@ -4,6 +4,8 @@ import { hiddenProductSlugs } from './productLandings.ts'
 import { developmentNotes } from './developmentNotes.ts'
 import { frontendCareerNote } from './frontendCareerNote.ts'
 
+import { cloudHostingNote } from './cloudHostingNote.ts'
+
 export interface BlogPost {
   id: string
   title: string
@@ -15,6 +17,8 @@ export interface BlogPost {
     paragraphs?: string[]
     table?: { caption: string; columns: string[]; rows: string[][] }
     afterTable?: string[]
+    diagram?: { caption: string; steps: string[] }
+    chart?: { caption: string; unit: string; max: number; bars: { label: string; value: number; kind: 'observed' | 'plan' }[] }
   }[]
   download?: { url: string; label: string }
   related?: { to: string; label: string }
@@ -23,6 +27,7 @@ export interface BlogPost {
 }
 
 const allBlogPosts: BlogPost[] = [
+  cloudHostingNote,
   frontendCareerNote,
   ...recentProjectNotes,
   ...projectNotes,
