@@ -1,20 +1,35 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import PortfolioPageHead from '@/components/layout/PortfolioPageHead.vue'
+import { pageNumber, pageWindow } from '@/utils/portfolioPages'
+import { useRoute, useRouter } from 'vue-router'
 import { blogPosts } from '@/data/blog'
 import { noteDetails } from '@/data/noteDetails'
 
 const props = defineProps<{ id?: string }>()
 const route = useRoute()
+const router = useRouter()
 const post = computed(() => blogPosts.find(item => item.id === props.id))
 const groups = [...new Set(blogPosts.map(item => item.category))]
 const notes = blogPosts
 const details = computed(() => post.value ? noteDetails[post.value.id] : undefined)
 const category = computed(() => groups.find(group => group === route.query.category))
-const filtered = computed(() => category.value ? notes.filter(item => item.category === category.value) : notes)
+const queryText = (value: unknown) => typeof value === 'string' ? value.trim().slice(0,80) : ''
+const submittedSearch = computed(() => queryText(route.query.q))
+const search = ref(submittedSearch.value)
+watch(() => route.query.q, value => { search.value = queryText(value) })
+const filtered = computed(() => {
+  const terms = submittedSearch.value.normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean)
+  return notes.filter(item => {
+    if (category.value && item.category !== category.value) return false
+    const text = (item.title+' '+item.excerpt+' '+item.category).normalize('NFKC').toLowerCase()
+    return terms.every(term=>text.includes(term))
+  })
+})
 const pageSize = 6
 const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / pageSize)))
-const currentPage = computed(() => Math.min(totalPages.value, Math.max(1, Math.trunc(Number(route.query.page)) || 1)))
+const currentPage = computed(() => pageNumber(route.query.page,totalPages.value))
+const pager = computed(() => pageWindow(currentPage.value,totalPages.value))
 const visibleNotes = computed(() => filtered.value.slice((currentPage.value - 1) * pageSize, currentPage.value * pageSize))
 const relatedNotes = computed(() => {
   const active = post.value
@@ -22,42 +37,62 @@ const relatedNotes = computed(() => {
   return active.relatedNotes?.map(id => blogPosts.find(item => item.id === id)).filter(item => item !== undefined)
     ?? notes.filter(item => item.id !== active.id && item.category === active.category).slice(0, 3)
 })
-function listLink(group?: string, page = 1) {
-  return { path: '/articles', query: { category: group, page: page > 1 ? String(page) : undefined } }
+function listLink(group?: string, page = 1, q = submittedSearch.value, jump = false) {
+  return { path:'/articles', query:{ category:group, q:q||undefined, page:page>1?String(page):undefined }, hash:jump?'#notes-list':'' }
+}
+function setCategory(event:Event) {
+  void router.push(listLink((event.target as HTMLSelectElement).value||undefined,1))
 }
 </script>
 
 <template>
-  <section class="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
+  <section class="portfolio-frame portfolio-frame--read py-8 sm:py-12">
     <template v-if="!id">
-      <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">相關筆記</h1>
-      <nav aria-label="筆記分類" class="my-7 flex flex-wrap gap-2">
-        <RouterLink v-for="group in [undefined, ...groups]" :key="group ?? 'all'" :to="listLink(group)"
-          :aria-current="category === group ? 'true' : undefined"
-          class="rounded-full border border-zinc-300 px-4 py-2 font-semibold hover:bg-indigo-100 aria-[current=true]:border-indigo-600 aria-[current=true]:text-indigo-700 dark:border-zinc-700 dark:hover:bg-indigo-950 dark:aria-[current=true]:text-indigo-300">{{ group ?? '全部' }}</RouterLink>
+      <PortfolioPageHead eyebrow="工程知識庫" title="相關筆記" description="依題材尋找技術文章、架構比較和專案實作筆記。可同時使用分類和關鍵字。">
+        <RouterLink to="/works" class="portfolio-head-action">查看作品案例 →</RouterLink>
+      </PortfolioPageHead>
+      <div id="notes-list" class="portfolio-list-toolbar mt-6 scroll-mt-24">
+        <form class="flex min-w-0 flex-wrap items-center gap-2" @submit.prevent="router.push(listLink(category,1,queryText(search)))">
+          <label for="notes-search" class="font-semibold">搜尋筆記</label>
+          <input id="notes-search" v-model="search" type="search" maxlength="80" placeholder="例如 PostgreSQL、Vue" class="min-h-11 max-w-full rounded-lg border border-zinc-400 bg-white px-3 dark:border-zinc-600 dark:bg-zinc-900">
+          <button class="portfolio-head-action" type="submit">搜尋</button>
+        </form>
+        <RouterLink v-if="submittedSearch || category" :to="listLink(undefined,1,'')" class="portfolio-head-action">清除篩選</RouterLink>
+        <p role="status" class="portfolio-list-status">共 {{ filtered.length }} 篇<span v-if="filtered.length"> · 第 {{ currentPage }}／{{ totalPages }} 頁</span></p>
+      </div>
+      <nav aria-label="筆記分類" class="my-4 hidden flex-wrap gap-2 sm:flex">
+        <RouterLink v-for="group in [undefined,...groups]" :key="group??'all'" :to="listLink(group)"
+          :aria-current="category===group?'true':undefined" class="portfolio-filter-chip">{{ group??'全部' }}</RouterLink>
       </nav>
-        <ul class="divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
-          <li v-for="item in visibleNotes" :key="item.id">
-            <RouterLink :to="'/articles/' + item.id" class="group flex items-start justify-between gap-4 py-4 transition-colors hover:text-indigo-700 dark:hover:text-indigo-300">
-              <div><p class="text-sm font-semibold text-indigo-700 dark:text-indigo-300">{{ item.category }}</p><h2 class="mt-1 text-lg font-semibold">{{ item.title }}</h2><p class="mt-2 leading-7 text-zinc-600 dark:text-zinc-300">{{ item.excerpt }}</p></div>
-              <span aria-hidden="true" class="shrink-0 group-hover:translate-x-1">→</span>
-            </RouterLink>
-          </li>
-        </ul>
-      <nav v-if="totalPages > 1" aria-label="筆記頁碼" class="mt-6 flex flex-wrap gap-2">
-        <RouterLink v-for="page in totalPages" :key="page" :to="listLink(category, page)" :aria-current="page === currentPage ? 'page' : undefined"
-          :aria-label="'第 ' + page + ' 頁'" class="rounded-lg border border-zinc-300 px-4 py-2 font-semibold hover:bg-indigo-100 aria-[current=page]:bg-indigo-700 aria-[current=page]:text-white dark:border-zinc-700 dark:hover:bg-indigo-950">{{ page }}</RouterLink>
+      <label class="my-4 block font-semibold sm:hidden" for="notes-category">筆記分類
+        <select id="notes-category" :value="category??''" class="mt-1 block min-h-11 w-full rounded-lg border border-zinc-400 bg-white px-3 dark:border-zinc-600 dark:bg-zinc-900" @change="setCategory">
+          <option value="">全部</option><option v-for="group in groups" :key="group" :value="group">{{ group }}</option>
+        </select>
+      </label>
+      <p v-if="!visibleNotes.length" class="portfolio-card p-5">找不到符合條件的筆記。可換關鍵字，或清除篩選。</p>
+      <ul v-else class="grid gap-3 sm:grid-cols-2">
+        <li v-for="item in visibleNotes" :key="item.id" class="portfolio-card">
+          <RouterLink :to="'/articles/' + item.id" class="group flex h-full items-start justify-between gap-3 rounded-[inherit] p-4 hover:text-indigo-700 sm:p-5 dark:hover:text-indigo-300">
+            <div class="min-w-0"><p class="text-sm font-semibold text-indigo-700 dark:text-indigo-300">{{ item.category }}</p><h2 class="mt-1 text-lg font-bold">{{ item.title }}</h2><p class="mt-2 leading-7 break-words text-zinc-600 dark:text-zinc-300">{{ item.excerpt }}</p></div>
+            <span aria-hidden="true" class="shrink-0">→</span>
+          </RouterLink>
+        </li>
+      </ul>
+      <nav v-if="totalPages > 1" aria-label="筆記頁碼" class="portfolio-pager mt-6">
+        <RouterLink v-if="currentPage>1" :to="listLink(category,currentPage-1,submittedSearch,true)">← 上一頁</RouterLink>
+        <span v-else class="portfolio-pager-disabled" aria-disabled="true">← 上一頁</span>
+        <RouterLink v-for="page in pager" :key="page" :to="listLink(category,page,submittedSearch,true)" :aria-current="page===currentPage?'page':undefined" :aria-label="'第 '+page+' 頁'" class="portfolio-page-number">{{ page }}</RouterLink>
+        <span class="text-sm tabular-nums sm:hidden">{{ currentPage }}／{{ totalPages }}</span>
+        <RouterLink v-if="currentPage<totalPages" :to="listLink(category,currentPage+1,submittedSearch,true)">下一頁 →</RouterLink>
+        <span v-else class="portfolio-pager-disabled" aria-disabled="true">下一頁 →</span>
       </nav>
     </template>
     <template v-else>
       <RouterLink to="/articles" class="font-semibold text-indigo-700 hover:underline dark:text-indigo-300">← 全部筆記</RouterLink>
       <article v-if="post" class="mt-8">
-        <header class="border-b border-zinc-200 pb-7 dark:border-zinc-800">
-          <p class="font-semibold text-indigo-700 dark:text-indigo-300">{{ post.category }}</p>
-          <h1 class="mt-3 text-balance text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{{ post.title }}</h1>
-          <p class="mt-5 max-w-3xl text-lg leading-8 text-zinc-600 dark:text-zinc-300">{{ post.excerpt }}</p>
-          <a v-if="post.download" :href="post.download.url" download class="mt-5 inline-flex min-h-11 items-center rounded-lg border border-indigo-300 px-4 font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:text-indigo-200 dark:hover:bg-indigo-950">{{ post.download.label }} <span aria-hidden="true" class="ml-2">↓</span></a>
-        </header>
+        <PortfolioPageHead :eyebrow="post.category" :title="post.title" :description="post.excerpt" compact>
+          <a v-if="post.download" :href="post.download.url" download class="portfolio-head-action">{{ post.download.label }} <span aria-hidden="true">↓</span></a>
+        </PortfolioPageHead>
         <figure v-if="details?.image" class="mt-7 max-w-3xl overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
           <img :src="details.image" :alt="post.title + '的實際專案介面'" class="block w-full" width="1440" height="960" style="height: auto">
           <figcaption class="px-4 py-3 text-sm leading-6 text-zinc-700 dark:text-zinc-300">{{ details.caption }}</figcaption>

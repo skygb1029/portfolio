@@ -1,16 +1,17 @@
 <script setup lang="ts">
+import PortfolioPageHead from '@/components/layout/PortfolioPageHead.vue'
 import { publicProductLandings } from '@/data/productLandings'
 import IgHandoffDemo from '@/components/demo/IgHandoffDemo.vue'
 </script>
 
 <template>
-  <section class="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
-    <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">AI 產品</h1>
-    <p class="mt-4 max-w-2xl text-lg leading-8 text-zinc-600 dark:text-zinc-300">
-      三個工具，分別用於台股資料查詢、商家客服與社群發文。每張卡說明現在能試什麼，以及還沒開放的功能。
-    </p>
+  <section class="portfolio-frame py-8 sm:py-12">
+    <PortfolioPageHead eyebrow="AI 產品" title="AI 產品與試用" description="三個工具，分別用於台股資料查詢、商家客服與社群發文。每張卡說明現在能試什麼，以及哪些功能還沒開放。">
+      <RouterLink to="/app/stock" class="portfolio-head-action">直接試用股票秘書 →</RouterLink>
+      <RouterLink to="/works" class="portfolio-head-action">查看工程案例</RouterLink>
+    </PortfolioPageHead>
     <ul class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-      <li v-for="product in publicProductLandings" :key="product.slug" class="flex min-w-0 flex-col items-start rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+      <li v-for="product in publicProductLandings" :key="product.slug" class="flex min-w-0 flex-col items-start portfolio-card p-6">
         <p class="text-sm font-semibold text-emerald-800 dark:text-emerald-300">網頁公開試用 · 免登入</p>
         <h2 class="mt-2 text-2xl font-bold">{{ product.title }}</h2>
         <p class="mt-2 leading-7 text-zinc-600 dark:text-zinc-300">查詢台股行情、閱讀晨報，或從個股與 ETF 問題開始。資料依來源與更新時間提供，不代下單。</p>
@@ -20,14 +21,14 @@ import IgHandoffDemo from '@/components/demo/IgHandoffDemo.vue'
           <RouterLink :to="'/product/' + product.slug" class="inline-flex min-h-11 items-center text-sm font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">查看產品介紹</RouterLink>
         </div>
       </li>
-      <li class="flex min-w-0 flex-col items-start rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+      <li class="flex min-w-0 flex-col items-start portfolio-card p-6">
         <p class="text-sm font-semibold text-indigo-700 dark:text-indigo-300">測試帳戶已驗證 · 未開放一般帳戶發文</p>
         <h2 class="mt-2 text-2xl font-bold">發文間 Postroom</h2>
         <p class="mt-2 leading-7 text-zinc-600 dark:text-zinc-300">把 Threads 草稿、排程和發布狀態放在同一個工作台。測試帳戶已成功發布實際貼文。</p>
         <p class="mb-5 mt-3 text-sm leading-6 text-zinc-600 dark:text-zinc-300">現在可看工程案例與產品介紹，一般帳戶的發布授權尚未開放。</p>
         <RouterLink to="/works/postroom" class="mt-auto inline-flex min-h-11 items-center text-sm font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">查看發文間案例 →</RouterLink>
       </li>
-      <li class="flex min-w-0 flex-col items-start rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+      <li class="flex min-w-0 flex-col items-start portfolio-card p-6">
         <p class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">內部測試 · 未開放 IG 帳戶連線</p>
         <h2 class="mt-2 text-2xl font-bold">AI IG 客服</h2>
         <p class="mt-2 leading-7 text-zinc-600 dark:text-zinc-300">把常見問題、客服對話和人工接手放進同一個商家後台。</p>

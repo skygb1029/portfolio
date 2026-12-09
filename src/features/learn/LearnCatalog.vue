@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortfolioPageHead from '@/components/layout/PortfolioPageHead.vue'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { findLesson, learnLevelGuides, learnLevels, learnProjects, learnTopicKeys, learnTopics, lessonPath, lessons, lessonsAtLevel, projectPath } from './catalog'
@@ -59,33 +60,20 @@ function updateQuery(nextLevel = level.value) {
 <template>
   <LearnMissing v-if="invalidTopic" />
   <div v-else class="learn-wrap learn-catalog">
-    <section v-if="!topic" class="learn-hero" aria-labelledby="learn-title">
-      <div class="learn-hero-copy">
-        <h1 id="learn-title">前端教學</h1>
-        <p>從網頁結構、版面到互動，練習七個前端主題，做出第一個響應式作品。</p>
-        <div class="learn-actions">
-          <RouterLink :to="lessonPath(nextLesson)" class="learn-primary">{{ lastLesson ? '繼續上次的課程' : '從第一堂開始' }}</RouterLink>
-          <RouterLink to="/learn/roadmap" class="learn-secondary">看完整學習路線</RouterLink>
-          <a href="#learn-paths" class="learn-secondary">選擇學習程度</a>
-          <a href="#learn-projects" class="learn-secondary">查看實作專題</a>
-        </div>
-        <p><RouterLink to="/" class="roadmap-project-link">第一次接觸？先用咖啡點餐認識前端 →</RouterLink></p>
-      </div>
-      <div class="learn-hero-track">
-        <div class="learn-track-header"><h2>七個學習主題</h2><span>完成 {{ completed }}／{{ lessons.length }} 堂</span></div>
-        <ol>
-          <li v-for="entry in learnTopicKeys" :key="entry">
-            <span :class="'learn-track-symbol learn-track-' + entry" aria-hidden="true">{{ learnTopics[entry].symbol }}</span>
-            <RouterLink :to="'/learn/' + entry">{{ learnTopics[entry].label }}</RouterLink>
-          </li>
-        </ol>
-      </div>
+    <PortfolioPageHead v-if="!topic" eyebrow="前端課程" title="前端教學" description="從網頁結構、版面到互動，練習七個前端主題，做出第一個響應式作品。">
+      <RouterLink :to="lessonPath(nextLesson)" class="portfolio-head-action">{{ lastLesson ? '繼續上次的課程' : '從第一堂開始' }}</RouterLink>
+      <RouterLink to="/learn/roadmap" class="portfolio-head-action">看完整學習路線</RouterLink>
+      <a href="#learn-paths" class="portfolio-head-action">選擇學習程度</a>
+      <a href="#learn-projects" class="portfolio-head-action">查看實作專題</a>
+      <RouterLink to="/" class="portfolio-head-action">用咖啡點餐認識前端 →</RouterLink>
+    </PortfolioPageHead>
+    <PortfolioPageHead v-else eyebrow="前端課程" :title="topicTitle+' 教學'" :description="learnTopics[topic].description" compact>
+      <RouterLink to="/learn" class="portfolio-head-action">← 前端教學</RouterLink>
+    </PortfolioPageHead>
+    <section v-if="!topic" aria-label="七個學習主題" class="portfolio-list-toolbar mt-4">
+      <p class="portfolio-list-status">完成 {{ completed }}／{{ lessons.length }} 堂</p>
+      <RouterLink v-for="entry in learnTopicKeys" :key="entry" :to="'/learn/'+entry" class="portfolio-filter-chip">{{ learnTopics[entry].label }}</RouterLink>
     </section>
-    <header v-else class="learn-subhead">
-      <RouterLink to="/learn" class="learn-back">← 前端教學</RouterLink>
-      <h1>{{ topicTitle }} 教學</h1>
-      <p>{{ learnTopics[topic].description }}</p>
-    </header>
 
     <section v-if="!topic" class="learn-directory" aria-labelledby="ai-workshop-entry">
       <h2 id="ai-workshop-entry">AI 前端教學</h2>
@@ -96,7 +84,7 @@ function updateQuery(nextLevel = level.value) {
       <h2 id="learn-paths-title">找到適合的學習起點</h2>
       <p class="learn-path-intro">選擇最符合目前能力的描述，就能開始或接續該程度的課程。</p>
       <div class="learn-path-grid">
-        <article v-for="path in learningPaths" :key="path.level" class="learn-path-card">
+        <article v-for="path in learningPaths" :key="path.level" class="learn-path-card portfolio-card">
           <div class="learn-card-meta">
             <h3>{{ learnLevels[path.level] }}</h3>
             <span>完成 {{ path.completed }}／{{ path.total }} 堂</span>
@@ -119,7 +107,7 @@ function updateQuery(nextLevel = level.value) {
         <RouterLink :to="{ path: '/learn', query: filterQuery }" :aria-current="!topic ? 'page' : undefined">全部主題</RouterLink>
         <RouterLink v-for="entry in learnTopicKeys" :key="entry" :to="{ path: '/learn/' + entry, query: filterQuery }" :aria-current="entry === topic ? 'page' : undefined">{{ learnTopics[entry].label }}</RouterLink>
       </nav>
-      <form class="learn-filter" @submit.prevent="updateQuery()">
+      <form class="learn-filter portfolio-list-toolbar" @submit.prevent="updateQuery()">
         <label>課程程度
           <select :value="level" @change="updateQuery(($event.target as HTMLSelectElement).value as LearnLevel | '')">
             <option value="">全部程度</option>
@@ -133,7 +121,7 @@ function updateQuery(nextLevel = level.value) {
       </form>
       <p v-if="storageUnavailable" class="learn-notice" role="status">這個瀏覽器目前無法保存進度，課程仍可閱讀與練習。</p>
       <div v-if="filtered.length" class="learn-course-grid">
-        <article v-for="lesson in filtered" :key="lesson.id" class="learn-course-card">
+        <article v-for="lesson in filtered" :key="lesson.id" class="learn-course-card portfolio-card">
           <div class="learn-card-meta">
             <span :class="'learn-topic-tag learn-track-' + lesson.topic">{{ learnTopics[lesson.topic].label }}</span>
             <span v-if="progress.entries[lesson.id]?.completedAt" class="learn-done">已完成</span>

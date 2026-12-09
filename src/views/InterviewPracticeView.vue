@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortfolioPageHead from '@/components/layout/PortfolioPageHead.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SsrOralDrill from '@/components/SsrOralDrill.vue'
@@ -123,26 +124,25 @@ onBeforeUnmount(stopAudio)
 
 <template>
   <div class="practice">
-    <header class="practice-hero">
-      <div class="practice-frame">
-        <RouterLink class="back-link" to="/">← 回作品集</RouterLink>
-        <RouterLink class="back-link" to="/learn/roadmap">前端學習路線</RouterLink>
-        <h1>前端面試練習</h1>
-        <p>依主題和難度挑題，先自己作答，再看面試短答、教學和小練習。也可以下載 MP3 到手機複習。</p>
-        <RouterLink v-if="!examMode" :to="ssrOralLink" class="oral-entry" @click="activateOralDrill">開始 {{ ssrOralTitle }} →</RouterLink>
-        <RouterLink v-if="!examMode" :to="labPath" class="oral-entry lab-entry">動手做題 · 實作室 →</RouterLink>
-        <RouterLink v-if="!examMode" to="/learn/ai-frontend" class="oral-entry lab-entry">AI 前端教學 →</RouterLink>
-        <a v-if="!examMode" href="#company-interview" class="oral-entry lab-entry">依題型練習 →</a>
+    <div class="portfolio-frame pt-8 sm:pt-12">
+      <PortfolioPageHead eyebrow="前端學習與面試" title="前端面試練習" description="用題型和難度找題，可看短答與完整教學，也能不看答案直接作答。原有的實作室和 MP3 都在。">
+        <RouterLink class="portfolio-head-action" to="/learn/roadmap">前端學習路線</RouterLink>
+        <RouterLink v-if="!examMode" :to="ssrOralLink" class="portfolio-head-action" @click="activateOralDrill">開始 {{ ssrOralTitle }} →</RouterLink>
+        <RouterLink v-if="!examMode" :to="labPath" class="portfolio-head-action">動手做題 · 實作室 →</RouterLink>
+        <RouterLink v-if="!examMode" to="/learn/ai-frontend" class="portfolio-head-action">AI 前端教學 →</RouterLink>
+        <a v-if="!examMode" href="#company-interview" class="portfolio-head-action">依題型練習 →</a>
+        <template #summary>
         <ul class="practice-totals" aria-label="題庫規模">
           <li><strong>{{ practiceCounts.technical }}</strong> 技術題</li>
           <li><strong>{{ practiceCounts.conversation }}</strong> 面談題</li>
           <li><strong>{{ practiceCounts.exercise }}</strong> 實作題</li>
           <li><strong>{{ audioTrackCount }}</strong> 支 MP3</li>
         </ul>
-      </div>
-    </header>
+        </template>
+      </PortfolioPageHead>
+    </div>
 
-    <div class="practice-frame practice-content">
+    <div class="portfolio-frame practice-content">
       <div class="practice-actions mode-actions" role="group" aria-label="練習模式">
         <button type="button" :aria-pressed="!examMode" @click="setMode(false)">學習模式｜題目＋解答</button>
         <button type="button" :aria-pressed="examMode" @click="setMode(true)">考試模式｜組卷作答</button>
@@ -150,7 +150,7 @@ onBeforeUnmount(stopAudio)
       <InterviewExam v-if="examMode" />
       <template v-else>
       <SsrOralDrill v-if="activeTopic === ssrOralTopic && !writtenOnly" @review="activateOralDrill" />
-      <div class="practice-tools">
+      <div class="practice-tools portfolio-card">
         <label for="practice-search">搜尋題目<span class="sr-only">或主題</span></label>
         <input id="practice-search" v-model="search" type="search" placeholder="例如 Hydration、Pinia、Q12">
         <div class="practice-actions written-filter">
@@ -207,7 +207,7 @@ onBeforeUnmount(stopAudio)
         <p>沒有符合目前條件的題目。</p>
         <button class="reset-filters" type="button" @click="resetFilters">清除篩選</button>
       </div>
-      <section v-for="topic in shownTopics" :key="topic.id" class="practice-topic" :aria-labelledby="'heading-' + topic.id">
+      <section v-for="topic in shownTopics" :key="topic.id" class="practice-topic portfolio-card" :aria-labelledby="'heading-' + topic.id">
         <div class="topic-heading">
           <h2 :id="'heading-' + topic.id">{{ topic.title }}</h2>
           <span>{{ topic.questions.length }} 題</span>
@@ -290,19 +290,11 @@ onBeforeUnmount(stopAudio)
   --practice-accent: #c2bbff;
   --practice-selected: #302743;
 }
-.practice-frame { width: min(100% - 2rem, 67rem); margin-inline: auto; }
-.practice-hero { padding-block: clamp(2.2rem, 6vw, 5rem); background: #151322; color: #f8f7ff; }
-.back-link { color: #d4ccff; font-size: .94rem; }
-h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: -.035em; margin-top: 1.5rem; line-height: 1.15; }
-.practice-hero p { color: #e0daec; margin-top: .95rem; max-width: 36rem; line-height: 1.8; }
-.oral-entry { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; padding: .45rem .85rem; border: 1px solid #938ac9; border-radius: .55rem; color: #f4f0ff; font-weight: 650; }
-.oral-entry:hover { background: #302743; }
-.lab-entry { margin-inline-start: .5rem; }
 .question-lab-link { display: inline-flex; align-items: center; min-height: 44px; margin-inline-start: 1rem; color: var(--practice-accent); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
-.practice-totals { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; padding: 0; margin: 1.4rem 0 0; list-style: none; color: #e1daec; }
-.practice-totals strong { font-size: 1.2rem; color: #f8f7ff; }
+.practice-totals { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; padding: 0; margin: 1.4rem 0 0; list-style: none; color: var(--practice-muted); }
+.practice-totals strong { font-size: 1.2rem; color: var(--practice-accent); }
 .practice-content { padding-block: 1.8rem 4rem; }
-.practice-tools { display: grid; gap: .6rem; margin-bottom: 1.55rem; }
+.practice-tools { display: grid; gap: .6rem; margin-bottom: 1.55rem; padding:clamp(.8rem,3vw,1.4rem); }
 .practice-tools label { font-weight: 700; }
 .practice-tools :is(input[type=search], select) { width: min(100%, 29rem); min-height: 44px; padding: .65rem .85rem; border: 1px solid var(--practice-border); border-radius: .55rem; background: var(--practice-card); }
 .practice-tools input::placeholder { color: var(--practice-muted); }
@@ -352,7 +344,6 @@ h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: -.
 .answer p { line-height: 1.8; }
 .answer pre { max-width: 100%; overflow: auto; background: #171625; color: #f8f5ff; border-radius: .5rem; margin-top: .75rem; padding: .8rem; font-size: .87rem; }
 .practice :is(a, button, input, select, summary, pre):focus-visible { outline: 2px solid var(--practice-accent); outline-offset: 3px; }
-.practice-hero :is(.back-link, .oral-entry):focus-visible { outline-color: #cec8ff; }
 @media (max-width: 620px) {
   .lab-entry { margin-inline-start: 0; margin-inline-end: .5rem; }
   .practice-filters { display: none; }
